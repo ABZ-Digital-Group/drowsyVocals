@@ -6,148 +6,205 @@
     </head>
     <body>
         <header><%- include('../partials/nav') %></header>
-        <main class="privacy-requests-page">
-            <section class="privacy-requests-heading">
-                <p class="privacy-eyebrow">Your account</p>
-                <h1>Privacy &amp; Data Requests</h1>
-                <p>Submit a request about your personal information. Staff review requests manually and may contact you to verify your identity or clarify what you need.</p>
-                <p><a href="/privacy">Read the privacy notice</a></p>
-            </section>
+        <main>
+            <section class="settings-page">
+                <div class="settings-header">
+                    <p class="profile-eyebrow">Your account</p>
+                    <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">Privacy &amp; Data Requests</h1>
+                    <p class="profile-subtitle">Submit a request about your personal information. Staff review requests manually and may contact you to verify your identity or clarify what you need. <a href="/privacy">Read the privacy notice</a></p>
+                </div>
 
-            <% if (success_msg && success_msg.length) { %><p class="privacy-message is-success"><%= success_msg[0] %></p><% } %>
-            <% if (error_msg && error_msg.length) { %><p class="privacy-message is-error"><%= error_msg[0] %></p><% } %>
-
-            <section class="privacy-card">
-                <h2>Make a request</h2>
-                <form action="/privacy-requests" method="POST" class="privacy-request-form">
-                    <label for="requestType">Request type</label>
-                    <select id="requestType" name="requestType" required>
-                        <option value="">Choose a request type</option>
-                        <% const requestTypeLabels = {
-                            access: 'Access or copy of my information',
-                            rectification: 'Correct inaccurate information',
-                            erasure: 'Delete information',
-                            restriction: 'Restrict use of information',
-                            portability: 'Receive or transfer information',
-                            objection: 'Object to a use of information',
-                            other: 'Other privacy question'
-                        }; %>
-                        <% requestTypes.forEach((type) => { %>
-                            <option value="<%= type %>"><%= requestTypeLabels[type] || type %></option>
-                        <% }); %>
-                    </select>
-                    <label for="requestDetails">Details</label>
-                    <textarea id="requestDetails" name="details" minlength="10" maxlength="2000" rows="6" required aria-describedby="privacy-request-help"></textarea>
-                    <small id="privacy-request-help">Include enough information for us to understand your request, but do not include your password. Maximum 2,000 characters.</small>
-                    <button type="submit">Submit privacy request</button>
-                </form>
-            </section>
-
-            <section class="privacy-card">
-                <h2>Your requests</h2>
-                <% if (!ownRequests.length) { %>
-                    <p>You have not submitted any privacy requests through this account.</p>
-                <% } else { %>
-                    <div class="privacy-request-list">
-                        <% ownRequests.forEach((request) => { %>
-                            <article class="privacy-request-item">
-                                <div class="privacy-request-meta">
-                                    <strong><%= requestTypeLabels[request.requestType] || request.requestType %></strong>
-                                    <span class="privacy-status"><%= request.status.replace('_', ' ') %></span>
-                                </div>
-                                <p><%= request.details %></p>
-                                <small>Submitted <%= new Date(request.submittedAt).toLocaleString() %></small>
-                                <% if (request.responseNote) { %><p class="privacy-response"><strong>Staff response:</strong> <%= request.responseNote %></p><% } %>
-                                <% if (request.requestType === 'access' && request.status === 'completed' && request.exportReadyAt) { %>
-                                    <a class="privacy-export-link" href="/privacy-requests/<%= request._id %>/export.pdf">Download formatted PDF</a>
-                                    <a class="privacy-export-link" href="/privacy-requests/<%= request._id %>/export">Download JSON</a>
-                                    <small class="privacy-export-note">Both copies are available here for 12 months. Sign in to this account to download them.</small>
-                                <% } else if (request.requestType === 'access' && request.status === 'completed') { %>
-                                    <small class="privacy-export-note">A data copy is not available for this request yet. Please contact management to prepare one.</small>
-                                <% } %>
-                            </article>
-                        <% }); %>
-                    </div>
+                <% if (success_msg && success_msg.length) { %>
+                    <div class="settings-alert is-success" style="margin-bottom: 24px;"><span><%= success_msg[0] %></span></div>
                 <% } %>
-            </section>
+                <% if (error_msg && error_msg.length) { %>
+                    <div class="settings-alert is-error" style="margin-bottom: 24px;"><span><%= error_msg[0] %></span></div>
+                <% } %>
 
-            <% if (isPrivacyAdmin) { %>
-                <section class="privacy-card privacy-admin-queue">
-                    <h2>Staff review queue</h2>
-                    <% if (!adminRequests.length) { %>
-                        <p>No privacy requests have been submitted.</p>
-                    <% } else { %>
-                        <% adminRequests.forEach((request) => { %>
-                            <article class="privacy-request-item">
-                                <div class="privacy-request-meta">
-                                    <strong><%= requestTypeLabels[request.requestType] || request.requestType %> · <%= request.discordId %></strong>
-                                    <span class="privacy-status"><%= request.status.replace('_', ' ') %></span>
+                <% const requestTypeLabels = {
+                    access: 'Access or copy of my information',
+                    rectification: 'Correct inaccurate information',
+                    erasure: 'Delete information',
+                    restriction: 'Restrict use of information',
+                    portability: 'Receive or transfer information',
+                    objection: 'Object to a use of information',
+                    other: 'Other privacy question'
+                }; %>
+
+                <div class="settings-layout">
+                    <nav class="settings-sidebar" aria-label="Privacy request sections">
+                        <% if (isPrivacyAdmin) { %>
+                            <button type="button" class="settings-tab-btn" data-tab="review">
+                                <span class="material-symbols-outlined">inbox</span>
+                                <span>Review Queue</span>
+                                <span class="settings-tab-badge <%= adminRequests.length ? 'is-alert' : '' %>"><%= adminRequests.length %></span>
+                            </button>
+                            <button type="button" class="settings-tab-btn" data-tab="exports">
+                                <span class="material-symbols-outlined">folder_zip</span>
+                                <span>Needs Data Copy</span>
+                                <span class="settings-tab-badge <%= exportRecoveryRequests.length ? 'is-alert' : '' %>"><%= exportRecoveryRequests.length %></span>
+                            </button>
+                            <button type="button" class="settings-tab-btn" data-tab="closed">
+                                <span class="material-symbols-outlined">inventory_2</span>
+                                <span>Recently Closed</span>
+                            </button>
+                        <% } %>
+                        <button type="button" class="settings-tab-btn" data-tab="new">
+                            <span class="material-symbols-outlined">add_circle</span>
+                            <span>Make a Request</span>
+                        </button>
+                        <button type="button" class="settings-tab-btn" data-tab="mine">
+                            <span class="material-symbols-outlined">person</span>
+                            <span>Your Requests</span>
+                            <span class="settings-tab-badge"><%= ownRequests.length %></span>
+                        </button>
+                    </nav>
+
+                    <div class="settings-section-container">
+                        <% if (isPrivacyAdmin) { %>
+                            <div class="settings-group" data-section="review">
+                                <div class="settings-card">
+                                    <div class="settings-card-header">
+                                        <h2 class="settings-card-title"><span class="material-symbols-outlined">inbox</span><span>Staff review queue</span></h2>
+                                    </div>
+                                    <% if (!adminRequests.length) { %>
+                                        <p class="settings-card-desc">No privacy requests are waiting for review.</p>
+                                    <% } %>
+                                    <% adminRequests.forEach((request) => { %>
+                                        <article class="settings-list-row privacy-row">
+                                            <div class="privacy-request-meta">
+                                                <strong><%= requestTypeLabels[request.requestType] || request.requestType %> · <%= request.discordId %></strong>
+                                                <span class="privacy-status"><%= request.status.replace('_', ' ') %></span>
+                                            </div>
+                                            <p><%= request.details %></p>
+                                            <small>Submitted <%= new Date(request.submittedAt).toLocaleString() %></small>
+                                            <% if (request.requestType === 'access' && ['received', 'in_review'].includes(request.status)) { %>
+                                                <p class="settings-card-desc">After verifying the requester and reviewing whether the records are appropriate to share, prepare the copy automatically. It will be available as a private portal download, not sent in a Discord DM.</p>
+                                                <form action="/privacy-requests/<%= request._id %>/complete-access" method="POST">
+                                                    <button class="settings-btn settings-btn-primary" type="submit">Approve &amp; prepare data copy</button>
+                                                </form>
+                                            <% } %>
+                                            <form action="/privacy-requests/<%= request._id %>/status" method="POST" class="privacy-row-form">
+                                                <label for="status-<%= request._id %>">Status</label>
+                                                <select id="status-<%= request._id %>" name="status" class="settings-input" required>
+                                                    <option value="received" <%= request.status === 'received' ? 'selected' : '' %>>Received</option>
+                                                    <option value="in_review" <%= request.status === 'in_review' ? 'selected' : '' %>>In review</option>
+                                                    <option value="completed" <%= request.status === 'completed' ? 'selected' : '' %>>Completed</option>
+                                                    <option value="declined" <%= request.status === 'declined' ? 'selected' : '' %>>Declined</option>
+                                                </select>
+                                                <label for="response-<%= request._id %>">Response note (visible to the requester)</label>
+                                                <textarea id="response-<%= request._id %>" name="responseNote" class="settings-input" maxlength="2000" rows="3"><%= request.responseNote || '' %></textarea>
+                                                <button type="submit" class="settings-btn settings-btn-primary">Save review</button>
+                                            </form>
+                                        </article>
+                                    <% }); %>
                                 </div>
-                                <p><%= request.details %></p>
-                                <small>Submitted <%= new Date(request.submittedAt).toLocaleString() %></small>
-                                <% if (request.requestType === 'access' && ['received', 'in_review'].includes(request.status)) { %>
-                                    <p class="privacy-export-note">After verifying the requester and reviewing whether the records are appropriate to share, prepare the copy automatically. It will be available as a private portal download, not sent in a Discord DM.</p>
-                                    <form action="/privacy-requests/<%= request._id %>/complete-access" method="POST">
-                                        <button class="privacy-export-button" type="submit">Approve &amp; prepare data copy</button>
-                                    </form>
-                                <% } %>
-                                <form action="/privacy-requests/<%= request._id %>/status" method="POST" class="privacy-review-form">
-                                    <label for="status-<%= request._id %>">Status</label>
-                                    <select id="status-<%= request._id %>" name="status" required>
-                                        <option value="received" <%= request.status === 'received' ? 'selected' : '' %>>Received</option>
-                                        <option value="in_review" <%= request.status === 'in_review' ? 'selected' : '' %>>In review</option>
-                                        <option value="completed" <%= request.status === 'completed' ? 'selected' : '' %>>Completed</option>
-                                        <option value="declined" <%= request.status === 'declined' ? 'selected' : '' %>>Declined</option>
+                            </div>
+
+                            <div class="settings-group" data-section="exports">
+                                <div class="settings-card">
+                                    <div class="settings-card-header">
+                                        <h2 class="settings-card-title"><span class="material-symbols-outlined">folder_zip</span><span>Completed access requests needing a data copy</span></h2>
+                                    </div>
+                                    <% if (!exportRecoveryRequests.length) { %>
+                                        <p class="settings-card-desc">No completed access requests are waiting for a data copy.</p>
+                                    <% } %>
+                                    <% exportRecoveryRequests.forEach((request) => { %>
+                                        <article class="settings-list-row privacy-row">
+                                            <div class="privacy-request-meta">
+                                                <strong><%= requestTypeLabels[request.requestType] || request.requestType %> · <%= request.discordId %></strong>
+                                                <span class="privacy-status"><%= request.status %></span>
+                                            </div>
+                                            <p><%= request.details %></p>
+                                            <small>Submitted <%= new Date(request.submittedAt).toLocaleString() %></small>
+                                            <p class="settings-card-desc">This request was completed without a saved data copy. Verify the requester and records, then prepare the private download.</p>
+                                            <form action="/privacy-requests/<%= request._id %>/complete-access" method="POST">
+                                                <button class="settings-btn settings-btn-primary" type="submit">Prepare data copy</button>
+                                            </form>
+                                        </article>
+                                    <% }); %>
+                                </div>
+                            </div>
+
+                            <div class="settings-group" data-section="closed">
+                                <div class="settings-card">
+                                    <div class="settings-card-header">
+                                        <h2 class="settings-card-title"><span class="material-symbols-outlined">inventory_2</span><span>Recently closed requests</span></h2>
+                                    </div>
+                                    <% if (!adminHistory.length) { %>
+                                        <p class="settings-card-desc">No closed privacy requests are available.</p>
+                                    <% } %>
+                                    <% adminHistory.forEach((request) => { %>
+                                        <article class="settings-list-row privacy-row">
+                                            <div class="privacy-request-meta">
+                                                <strong><%= requestTypeLabels[request.requestType] || request.requestType %> · <%= request.discordId %></strong>
+                                                <span class="privacy-status"><%= request.status %></span>
+                                            </div>
+                                            <p><%= request.details %></p>
+                                            <small>Closed <%= new Date(request.closedAt).toLocaleString() %></small>
+                                            <% if (request.responseNote) { %><p><strong>Staff response:</strong> <%= request.responseNote %></p><% } %>
+                                        </article>
+                                    <% }); %>
+                                </div>
+                            </div>
+                        <% } %>
+
+                        <div class="settings-group" data-section="new">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <h2 class="settings-card-title"><span class="material-symbols-outlined">add_circle</span><span>Make a request</span></h2>
+                                </div>
+                                <form action="/privacy-requests" method="POST" class="privacy-row-form">
+                                    <label for="requestType">Request type</label>
+                                    <select id="requestType" name="requestType" class="settings-input" required>
+                                        <option value="">Choose a request type</option>
+                                        <% requestTypes.forEach((type) => { %>
+                                            <option value="<%= type %>"><%= requestTypeLabels[type] || type %></option>
+                                        <% }); %>
                                     </select>
-                                    <label for="response-<%= request._id %>">Response note (visible to the requester)</label>
-                                    <textarea id="response-<%= request._id %>" name="responseNote" maxlength="2000" rows="3"><%= request.responseNote || '' %></textarea>
-                                    <button type="submit">Save review</button>
+                                    <label for="requestDetails">Details</label>
+                                    <textarea id="requestDetails" name="details" class="settings-input" minlength="10" maxlength="2000" rows="6" required aria-describedby="privacy-request-help"></textarea>
+                                    <small id="privacy-request-help">Include enough information for us to understand your request, but do not include your password. Maximum 2,000 characters.</small>
+                                    <button type="submit" class="settings-btn settings-btn-primary">Submit privacy request</button>
                                 </form>
-                            </article>
-                        <% }); %>
-                    <% } %>
-                </section>
-                <section class="privacy-card">
-                    <h2>Completed access requests needing a data copy</h2>
-                    <% if (!exportRecoveryRequests.length) { %>
-                        <p>No completed access requests are waiting for a data copy.</p>
-                    <% } else { %>
-                        <% exportRecoveryRequests.forEach((request) => { %>
-                            <article class="privacy-request-item">
-                                <div class="privacy-request-meta">
-                                    <strong><%= requestTypeLabels[request.requestType] || request.requestType %> · <%= request.discordId %></strong>
-                                    <span class="privacy-status"><%= request.status %></span>
+                            </div>
+                        </div>
+
+                        <div class="settings-group" data-section="mine">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <h2 class="settings-card-title"><span class="material-symbols-outlined">person</span><span>Your requests</span></h2>
                                 </div>
-                                <p><%= request.details %></p>
-                                <small>Submitted <%= new Date(request.submittedAt).toLocaleString() %></small>
-                                <p class="privacy-export-note">This request was completed without a saved data copy. Verify the requester and records, then prepare the private download.</p>
-                                <form action="/privacy-requests/<%= request._id %>/complete-access" method="POST">
-                                    <button class="privacy-export-button" type="submit">Prepare data copy</button>
-                                </form>
-                            </article>
-                        <% }); %>
-                    <% } %>
-                </section>
-                <section class="privacy-card">
-                    <h2>Recently closed requests</h2>
-                    <% if (!adminHistory.length) { %>
-                        <p>No closed privacy requests are available.</p>
-                    <% } else { %>
-                        <% adminHistory.forEach((request) => { %>
-                            <article class="privacy-request-item">
-                                <div class="privacy-request-meta">
-                                    <strong><%= requestTypeLabels[request.requestType] || request.requestType %> · <%= request.discordId %></strong>
-                                    <span class="privacy-status"><%= request.status %></span>
-                                </div>
-                                <p><%= request.details %></p>
-                                <small>Closed <%= new Date(request.closedAt).toLocaleString() %></small>
-                                <% if (request.responseNote) { %><p class="privacy-response"><strong>Staff response:</strong> <%= request.responseNote %></p><% } %>
-                            </article>
-                        <% }); %>
-                    <% } %>
-                </section>
-            <% } %>
+                                <% if (!ownRequests.length) { %>
+                                    <p class="settings-card-desc">You have not submitted any privacy requests through this account.</p>
+                                <% } %>
+                                <% ownRequests.forEach((request) => { %>
+                                    <article class="settings-list-row privacy-row">
+                                        <div class="privacy-request-meta">
+                                            <strong><%= requestTypeLabels[request.requestType] || request.requestType %></strong>
+                                            <span class="privacy-status"><%= request.status.replace('_', ' ') %></span>
+                                        </div>
+                                        <p><%= request.details %></p>
+                                        <small>Submitted <%= new Date(request.submittedAt).toLocaleString() %></small>
+                                        <% if (request.responseNote) { %><p><strong>Staff response:</strong> <%= request.responseNote %></p><% } %>
+                                        <% if (request.requestType === 'access' && request.status === 'completed' && request.exportReadyAt) { %>
+                                            <div class="privacy-downloads">
+                                                <a class="settings-btn settings-btn-primary" href="/privacy-requests/<%= request._id %>/export.pdf">Download formatted PDF</a>
+                                                <a class="settings-btn settings-btn-secondary" href="/privacy-requests/<%= request._id %>/export">Download JSON</a>
+                                            </div>
+                                            <small>Both copies are available here for 12 months. Sign in to this account to download them.</small>
+                                        <% } else if (request.requestType === 'access' && request.status === 'completed') { %>
+                                            <small>A data copy is not available for this request yet. Please contact management to prepare one.</small>
+                                        <% } %>
+                                    </article>
+                                <% }); %>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
         </main>
+        <%- include('../partials/section-tabs') %>
         <%- include('../partials/footer') %>
     </body>
 </html>

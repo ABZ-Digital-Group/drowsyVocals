@@ -647,6 +647,14 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Tidier privacy requests page',
+        changes: [
+            'Privacy & Data Requests now has the same side menu as Settings and shows one section at a time.',
+            'The menu shows how many requests are waiting for review or need a data copy.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Tidier Discord bot page',
         changes: [
             'The Discord Bot page now has the same side menu as Settings and shows one section at a time.',

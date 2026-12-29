@@ -3450,6 +3450,45 @@ textarea.bingo-template-input {
     border-radius: 8px;
 }
 
+.profile-subtitle a {
+    color: var(--night-indigo);
+}
+
+.privacy-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-wrap: anywhere;
+}
+
+.privacy-row p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.privacy-row .privacy-status {
+    color: var(--cloud-lilac);
+}
+
+.privacy-row-form {
+    display: grid;
+    gap: 10px;
+}
+
+.privacy-row-form .settings-btn {
+    justify-self: start;
+}
+
+.privacy-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.privacy-downloads .settings-btn {
+    text-decoration: none;
+}
+
 .settings-access-wrapper {
     overflow-x: auto;
 }
