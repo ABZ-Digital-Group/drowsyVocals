@@ -1,5 +1,11 @@
 # drowsyVocals
 
+## 2027 portal refresh
+
+The staff portal opens directly to the sign-in experience without a timed splash screen. Shared legal navigation and the copyright year are rendered from `views/partials/footer.ejs`; the year updates automatically from the server. Navigation menus use unique controls, close on outside click or Escape, and group management links into staff operations, reporting, and administration sections.
+
+The dashboard highlights staff status, announcements, frequently used tools, and permission-aware management actions. Update `CHANGELOG_ENTRIES` in `server.js` for future major website releases.
+
 ## DrowsyBot Management Connection
 
 Set `BOT_API_URL` to the bot's private API URL and set `BOT_API_SECRET` to the same long random value configured as `BOT_API_SECRET` in the bot environment. Use an HTTPS bot subdomain when the applications run on separate hosts; use `http://127.0.0.1:8080` only when they share a VPS. These values stay server-side and are never sent to browser code.
@@ -14,7 +20,7 @@ The login screen now supports **Forgot your password?** and sends reset links th
 
 - `BOT_PASSWORD_RESET_DM_PATH` (default: `/actions/direct-message`) – bot API endpoint used to deliver DMs
 - `PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: `20`) – validity period for reset tokens (clamped to 5–120)
-- `PASSWORD_RESET_URL_BASE` (optional) – public base URL for reset links when reverse proxy host detection is not reliable
+- `PASSWORD_RESET_URL_BASE` (required in production) – fixed public HTTPS base URL for reset links; the untrusted request `Host` header is never used
 
 Reset tokens are single-use, short-lived, and existing sessions for the account are revoked after a successful reset.
 Gods and Developers can run a one-click DM delivery probe from **Bot > Bot Core Configuration** to verify the reset DM endpoint wiring.

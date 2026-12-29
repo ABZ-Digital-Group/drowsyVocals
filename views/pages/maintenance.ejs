@@ -15,12 +15,10 @@
                 <h1>We'll be back shortly</h1>
                 <p class="maintenance-message"><%= message || 'The website is currently undergoing scheduled maintenance. Please check back soon.' %></p>
                 <div class="maintenance-actions">
-                    <a href="/index?splash=1" class="maintenance-btn">Staff Login</a>
+                    <a href="/" class="maintenance-btn">Staff Login</a>
                 </div>
             </div>
         </main>
-        <div class="footer">
-            <p>&copy; 2026 Drowsy Vocals | All rights reserved.</p>
-        </div>
+        <%- include('../partials/footer') %>
     </body>
 </html>

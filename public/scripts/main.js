@@ -159,21 +159,6 @@ const initializeSeasonalTheme = () => {
 
 initializeSeasonalTheme();
 
-var data = [
-    [22, 'Working late'],
-    [18, 'Good evening'],
-    [12, 'Good afternoon'],
-    [5,  'Good morning'],
-    [0,  'Whoa, early bird']
-],
-hr = new Date().getHours();
-for (var i = 0; i < data.length; i++) {
-    if (hr >= data[i][0]) {
-        console.log(data[i][1])
-        break;
-    }
-}
-
 const navMenuToggle = document.querySelector('.nav-menu-toggle');
 const primaryNavigation = document.getElementById('primaryNavigation');
 if (navMenuToggle && primaryNavigation) {
@@ -278,13 +263,37 @@ if (awardTarget && awardSelectedMembers && awardSelectedInputs) {
   });
 }
 
-document.querySelectorAll('.nav-notifications-trigger, .nav-account-trigger, .nav-guidelines-trigger').forEach((trigger) => {
+const navDropdownTriggers = Array.from(document.querySelectorAll('.nav-notifications-trigger, .nav-account-trigger, .nav-guidelines-trigger'));
+const closeNavDropdowns = (exceptTrigger = null) => {
+  navDropdownTriggers.forEach((trigger) => {
+    if (trigger === exceptTrigger) return;
+    trigger.setAttribute('aria-expanded', 'false');
+    const menu = document.getElementById(trigger.getAttribute('aria-controls'));
+    if (menu) menu.classList.remove('is-open');
+  });
+};
+
+navDropdownTriggers.forEach((trigger) => {
   trigger.addEventListener('click', () => {
     const menu = document.getElementById(trigger.getAttribute('aria-controls'));
     if (!menu) return;
     const isOpen = menu.classList.toggle('is-open');
+    if (isOpen) closeNavDropdowns(trigger);
     trigger.setAttribute('aria-expanded', String(isOpen));
   });
+});
+
+document.addEventListener('click', (event) => {
+  if (!event.target.closest('nav')) closeNavDropdowns();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  closeNavDropdowns();
+  if (navMenuToggle && primaryNavigation) {
+    primaryNavigation.classList.remove('is-open');
+    navMenuToggle.setAttribute('aria-expanded', 'false');
+  }
 });
 
 // REFRESH SHARED DATA VIEWS WHEN ANOTHER USER SAVES A CHANGE.
@@ -423,6 +432,7 @@ const renderAvatarHtml = (user, size, online) => {
 
 // GLOBAL PRESENCE HEARTBEAT (KEEPS ACTIVE USERS ONLINE ACROSS ALL PAGES)
 const IDLE_AFTER_MS = 5 * 60 * 1000;
+const presenceEnabled = Boolean(document.querySelector(".nav-account-menu"));
 let presenceStatus = "active";
 let lastPresenceActivity = Date.now();
 
@@ -453,27 +463,28 @@ const markPresenceActive = () => {
   }
 };
 
-["click", "keydown", "input", "mousemove", "scroll", "touchstart"].forEach((eventName) => {
-  document.addEventListener(eventName, markPresenceActive, { passive: true });
-});
+if (presenceEnabled) {
+  ["click", "keydown", "input", "mousemove", "scroll", "touchstart"].forEach((eventName) => {
+    document.addEventListener(eventName, markPresenceActive, { passive: true });
+  });
 
-setInterval(() => {
-  if (presenceStatus === "active" && Date.now() - lastPresenceActivity >= IDLE_AFTER_MS) {
-    presenceStatus = "idle";
-    sendPresencePing();
-  }
-}, 10000);
+  setInterval(() => {
+    if (presenceStatus === "active" && Date.now() - lastPresenceActivity >= IDLE_AFTER_MS) {
+      presenceStatus = "idle";
+      sendPresencePing();
+    }
+  }, 10000);
 
-// Periodic heartbeat every 45s (well within 2 minute cutoff)
-sendPresencePing();
-setInterval(() => sendPresencePing(), 45000);
+  // Periodic heartbeat every 45s (well within 2 minute cutoff)
+  sendPresencePing();
+  setInterval(() => sendPresencePing(), 45000);
 
-// Ping on tab regain focus / visibility change
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") {
-    sendPresencePing();
-  }
-});
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      sendPresencePing();
+    }
+  });
+}
 
 // LIVE "WHO'S ONLINE" PRESENCE, POLLED WHILE THE ROSTER IS OPEN
 const onlineNowBar = document.getElementById("onlineNowBar");
@@ -529,8 +540,10 @@ const refreshDiscordPresence = () => {
     })
     .catch(() => {});
 };
-refreshDiscordPresence();
-setInterval(refreshDiscordPresence, 30000);
+if (presenceEnabled) {
+  refreshDiscordPresence();
+  setInterval(refreshDiscordPresence, 30000);
+}
 
 
 const addUserPopup = document.getElementById("addUserPopup");
@@ -1105,22 +1118,6 @@ if (guidelinesEditToggle && guidelinesEditor) {
     if (editor && content) content.value = editor.innerHTML;
   });
 }
-
-document.querySelectorAll(".nav-account-trigger").forEach((trigger) => {
-  trigger.addEventListener("click", () => {
-    const menu = trigger.closest(".nav-account-menu");
-    const isOpen = menu.classList.toggle("is-open");
-    trigger.setAttribute("aria-expanded", String(isOpen));
-  });
-});
-
-document.querySelectorAll(".nav-guidelines-trigger").forEach((trigger) => {
-  trigger.addEventListener("click", () => {
-    const menu = trigger.closest(".nav-guidelines-menu");
-    const isOpen = menu.classList.toggle("is-open");
-    trigger.setAttribute("aria-expanded", String(isOpen));
-  });
-});
 
 // EVENTS SCHEDULE TIMEZONE & LOCALIZATION
 const initEventsLocalization = () => {

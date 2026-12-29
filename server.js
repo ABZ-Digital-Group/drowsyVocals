@@ -21,6 +21,10 @@ const { createBotService } = require('./services/botService');
 const { createPrivacyDataExportPdf } = require('./services/privacyDataExportPdf');
 const { canViewPageForUser } = require('./services/pageVisibility');
 const {
+    normalizePublicBaseUrl,
+    serializeForInlineScript
+} = require('./services/security');
+const {
     STAFF_ACTIVITY_TIME_ZONE,
     clipActivitySession,
     getStaffActivityWindow,
@@ -97,7 +101,10 @@ const PASSWORD_RESET_DM_ROUTE_FALLBACKS = [
     '/admin/api/direct-message',
     '/admin/api/dm'
 ];
-const passwordResetUrlBase = String(process.env.PASSWORD_RESET_URL_BASE || '').trim().replace(/\/+$/, '');
+const passwordResetUrlBase = normalizePublicBaseUrl(
+    process.env.PASSWORD_RESET_URL_BASE,
+    { requireHttps: isProduction }
+);
 const LOA_PENDING_REMINDER_DAYS = (() => {
     const parsed = Number(process.env.LOA_PENDING_REMINDER_DAYS);
     if (!Number.isFinite(parsed)) return 3;
@@ -119,6 +126,10 @@ if (!dbname) {
 
 if (!sessionSecret) {
     throw new Error('SESSION_SECRET is required in production. Configure it outside the repository.');
+}
+
+if (isProduction && !passwordResetUrlBase) {
+    throw new Error('PASSWORD_RESET_URL_BASE is required in production. Configure an HTTPS origin outside the repository.');
 }
 
 if (isProduction && !mongoTlsEnabled && !allowInsecureMongo) {
@@ -213,12 +224,9 @@ function hashPasswordResetToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
 
-function buildPasswordResetLink(req, rawToken) {
-    const requestHost = String(req.get('host') || '').trim();
-    const protocol = req.protocol === 'https' ? 'https' : (isProduction ? 'https' : 'http');
-    const baseUrl = passwordResetUrlBase || (requestHost ? `${protocol}://${requestHost}` : '');
-    if (!baseUrl) return '';
-    return `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+function buildPasswordResetLink(_req, rawToken) {
+    if (!passwordResetUrlBase) return '';
+    return `${passwordResetUrlBase}/reset-password?token=${encodeURIComponent(rawToken)}`;
 }
 
 function isValidPasswordResetToken(token) {
@@ -303,8 +311,11 @@ function startLiveUpdates() {
     });
 }
 
-// REFRESH THE INDEPENDENT DEVELOPER FLAG SO ACCESS CHANGES APPLY IMMEDIATELY.
+// REFRESH LIVE ACCOUNT AUTHORIZATION SO ROLE CHANGES APPLY IMMEDIATELY.
 app.use(async (req, res, next) => {
+    res.locals.currentYear = new Date().getFullYear();
+    res.locals.currentPath = req.path;
+    res.locals.serializeForInlineScript = serializeForInlineScript;
     res.locals.notifications = [];
     res.locals.checkInAccess = false;
     res.locals.checkInReadAccess = Boolean(req.session.loggedin);
@@ -323,9 +334,21 @@ app.use(async (req, res, next) => {
         try {
             const user = await db.collection('users').findOne(
                 { 'login.discordId': req.session.currentuser },
-                { projection: { isDeveloper: 1, displayName: 1, discordUser: 1, avatarUrl: 1, 'login.discordId': 1 } }
+                { projection: { accountType: 1, isDeveloper: 1, displayName: 1, discordUser: 1, avatarUrl: 1, 'login.discordId': 1 } }
             );
-            if (!req.session.previewAsNonAdmin) {
+            if (!user) {
+                req.session.loggedin = false;
+                req.session.currentuser = null;
+                req.session.accountType = null;
+                req.session.isDeveloper = false;
+                delete req.session.previewOriginalAccountType;
+                delete req.session.previewOriginalIsDeveloper;
+                delete req.session.previewAsNonAdmin;
+            } else if (req.session.previewAsNonAdmin) {
+                req.session.previewOriginalAccountType = user.accountType || 'Tired Esquire';
+                req.session.previewOriginalIsDeveloper = Boolean(user.isDeveloper);
+            } else {
+                req.session.accountType = user.accountType || 'Tired Esquire';
                 req.session.isDeveloper = Boolean(user?.isDeveloper);
             }
             res.locals.navUser = user ? {
@@ -334,7 +357,8 @@ app.use(async (req, res, next) => {
                 discordId: user.login.discordId
             } : null;
         } catch (error) {
-            console.error('Developer access refresh failed:', error.message);
+            console.error('Account authorization refresh failed:', error.message);
+            return res.status(503).send('We could not verify your account access. Please try again shortly.');
         }
     }
 
@@ -370,7 +394,7 @@ app.use(async (req, res, next) => {
 // MAINTENANCE MODE MIDDLEWARE
 app.use(async (req, res, next) => {
     // Always allow static files, health checks, login/auth pages, logout, and external webhook ingestion
-    const bypassedPaths = ['/health', '/logout', '/login', '/index', '/terms', '/terms/accept', '/privacy', '/privacy-requests', '/api/v1/auth/accept-terms', '/forgot-password', '/reset-password', '/event-feedback', '/staff-application', '/api/applications/webhook', '/api/internal/voice-sessions', '/developer-preview/stop'];
+    const bypassedPaths = ['/', '/health', '/logout', '/login', '/index', '/terms', '/terms/accept', '/privacy', '/privacy-requests', '/api/v1/auth/accept-terms', '/forgot-password', '/reset-password', '/event-feedback', '/staff-application', '/api/applications/webhook', '/api/internal/voice-sessions', '/developer-preview/stop'];
     if (bypassedPaths.includes(req.path) || req.path.startsWith('/privacy-requests/') || req.path.startsWith('/css') || req.path.startsWith('/scripts') || req.path.startsWith('/assets') || req.path.startsWith('/uploads')) {
         return next();
     }
@@ -621,6 +645,16 @@ app.use(async (req, res, next) => {
     }
 });
 const CHANGELOG_ENTRIES = [
+    {
+        date: '2026-12-29',
+        title: '2027 website refresh',
+        changes: ['Refreshed the login and dashboard experience, reorganized navigation, improved accessibility and page metadata, removed the forced splash delay, and introduced a shared footer with an automatic copyright year.']
+    },
+    {
+        date: '2026-12-17',
+        title: 'Security hardening for accounts, roster data, and password recovery',
+        changes: ['Restricted roster account creation to authorized management roles, required explicit strong passwords and valid configured ranks, prevented existing accounts from being overwritten, safely serialized roster data embedded in scripts, required a configured public origin for password-reset links, and now refreshes account roles on every authenticated request.']
+    },
     {
         date: '2026-11-15',
         title: 'Archived House Points hidden from rosters',
@@ -2433,9 +2467,9 @@ app.get('/health', (req, res) => {
     });
 });
 
-// SPLASH PAGE DOES NOT REQUIRE DATABASE ACCESS
+// LOGIN PAGE DOES NOT REQUIRE DATABASE ACCESS
 app.get('/', (req, res) => {
-    res.render('pages/splash');
+    res.render('pages/index');
 });
 
 app.get('/privacy', (req, res) => {
@@ -2482,8 +2516,7 @@ app.post('/terms/accept', requireDatabase, async (req, res) => {
 
 // LOGIN PAGE DOES NOT REQUIRE DATABASE ACCESS
 app.get('/index', (req, res) => {
-    if (req.query.splash !== '1') return res.redirect('/');
-    res.render('pages/index');
+    res.redirect('/');
 });
 
 // CONNECT TO MONGODB WITHOUT BLOCKING THE WEB SERVER STARTUP
@@ -5931,7 +5964,7 @@ app.post('/reset-password', requireDatabase, async (req, res) => {
         ).catch((dmError) => console.error('Failed to send password-reset confirmation DM:', dmError.message));
 
         req.flash('success_msg', 'Password updated successfully. Please sign in with your new password.');
-        res.redirect('/index?splash=1');
+        res.redirect('/');
     } catch (error) {
         console.error('Error resetting password:', error);
         recordRateLimitAttempt(rateLimitKey);
@@ -6834,9 +6867,7 @@ app.post('/privacy-requests/:requestId/complete-access', requireDatabase, async 
 
         const completedAt = new Date();
         const responseNote = 'Your personal data copy is ready. Sign in to Privacy & Data Requests and choose “Download your data copy”.';
-        const requestHost = String(req.get('host') || '').trim();
-        const requestProtocol = req.protocol === 'https' ? 'https' : (isProduction ? 'https' : 'http');
-        const publicBaseUrl = passwordResetUrlBase || (requestHost ? `${requestProtocol}://${requestHost}` : '');
+        const publicBaseUrl = passwordResetUrlBase;
         const exportDataJson = JSON.stringify(
             await buildPrivacyDataExport(request.discordId, request._id.toString(), completedAt, responseNote, publicBaseUrl),
             null,
@@ -11193,17 +11224,41 @@ app.get('/api/v1/roster', apiRequireAuth, async (req, res) => {
 });
 
 app.post('/api/v1/roster/add-user', apiRequireAuth, async (req, res) => {
+    if (!hasManagementAccess(req)) {
+        return res.status(403).json({ success: false, error: 'You are not authorized to add roster users.' });
+    }
+
     const discordId = (req.body.discordId || '').toString().trim();
     const displayName = (req.body.displayName || '').toString().trim();
     const accountType = (req.body.accountType || 'Tired Esquire').toString().trim();
-    const password = (req.body.password || 'DrowsyVocals123!').toString();
+    const password = (req.body.password || '').toString();
 
     if (!discordId || !displayName) {
         return res.status(400).json({ success: false, error: 'Discord ID and Display Name are required.' });
     }
+    if (password.length < 8) {
+        return res.status(400).json({ success: false, error: 'Password must be at least 8 characters long.' });
+    }
 
     try {
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const settings = await getSettings();
+        const allowedRanks = (settings.ranks || []).map((rank) => rank.name);
+        if (!allowedRanks.includes(accountType)) {
+            return res.status(400).json({ success: false, error: 'Invalid rank specified.' });
+        }
+        if (GOD_ROLES.includes(accountType) && !hasGodAccess(req)) {
+            return res.status(403).json({ success: false, error: 'You do not have permission to create God-level accounts.' });
+        }
+
+        const existingUser = await db.collection('users').findOne(
+            { 'login.discordId': discordId },
+            { projection: { _id: 1 } }
+        );
+        if (existingUser) {
+            return res.status(409).json({ success: false, error: 'A user with that Discord ID already exists.' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
         const newUser = {
             login: { discordId, password: hashedPassword },
             displayName,
@@ -11222,11 +11277,8 @@ app.post('/api/v1/roster/add-user', apiRequireAuth, async (req, res) => {
             weeksActivity: 0,
             createdAt: new Date()
         };
-        await db.collection('users').updateOne(
-            { 'login.discordId': discordId },
-            { $set: newUser },
-            { upsert: true }
-        );
+        await db.collection('users').insertOne(newUser);
+        await writeAudit(req, 'Created user account through API', `${discordId} (${accountType})`);
         return res.json({ success: true, message: `Added ${displayName} to roster.` });
     } catch (error) {
         return res.status(500).json({ success: false, error: 'Failed to add user.' });

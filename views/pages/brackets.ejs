@@ -179,22 +179,22 @@
         <script>
             (() => {
                 const canEdit = <%= canManageBrackets ? 'true' : 'false' %>;
-                const bracketId = <%- JSON.stringify(String(selectedBracket._id)) %>;
-                const initial = <%- JSON.stringify({
+                const bracketId = <%- serializeForInlineScript(String(selectedBracket._id)) %>;
+                const initial = <%- serializeForInlineScript({
                     participants: selectedBracket.participants || [],
                     rounds: selectedBracket.rounds || [],
                     notes: selectedBracket.notes || '',
                     format: selectedBracket.format || 'single'
-                }).replace(/</g, '\\u003c') %>;
+                }) %>;
                 let state = {
                     participants: Array.isArray(initial.participants) ? initial.participants.map((name) => String(name).slice(0, 80)) : [],
                     rounds: Array.isArray(initial.rounds) ? initial.rounds : [],
                     notes: String(initial.notes || '').slice(0, 1000),
                     maxParticipants: [2, 4, 8, 16, 32, 64].includes(Number(<%= Number(selectedBracket.maxParticipants || 16) %>)) ? Number(<%= Number(selectedBracket.maxParticipants || 16) %>) : 16,
-                    format: <%- JSON.stringify(selectedBracket.format || 'single') %>,
-                    bestOf: <%- JSON.stringify(selectedBracket.bestOf || 'bo1') %>
+                    format: <%- serializeForInlineScript(selectedBracket.format || 'single') %>,
+                    bestOf: <%- serializeForInlineScript(selectedBracket.bestOf || 'bo1') %>
                 };
-                let lastUpdateAt = <%- JSON.stringify(selectedBracket.updatedAt || '') %>;
+                let lastUpdateAt = <%- serializeForInlineScript(selectedBracket.updatedAt || '') %>;
                 let localChangePending = false;
                 let loadingTransitionId = 0;
                 let streamRoundPage = 0;

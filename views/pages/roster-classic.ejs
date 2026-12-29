@@ -3,7 +3,7 @@
 <html lang="en">
     <head>
         <%- include('../partials/head') %>
-        <title>Drowsy Roster</title>
+        <title>Roster - Drowsy Vocals</title>
     </head>
     <body>
         <header>
@@ -568,9 +568,7 @@
             </dialog>
             
         </main>
-        <div class="footer">
-            <p>&copy; 2026 Drowsy Vocals | All rights reserved.</p>
-        </div>
+        <%- include('../partials/footer') %>
         <form id="deleteUserForm" action="/deleteUser" method="POST" style="display:none;">
             <input type="hidden" name="discordId" id="deleteDiscordId">
         </form>
@@ -579,7 +577,7 @@
             <input type="hidden" name="strikeId" id="removeStrikeId">
         </form>
         <script>
-            window.APP_RANKS = <%- JSON.stringify(settings.ranks.map(function(rank) { return rank.name; })) %>;
+            window.APP_RANKS = <%- serializeForInlineScript(settings.ranks.map(function(rank) { return rank.name; })) %>;
 
             function deleteUser(discordId) {
                 if(confirm('Are you sure you want to delete this user?')) {
