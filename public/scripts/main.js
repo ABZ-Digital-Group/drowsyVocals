@@ -546,6 +546,36 @@ if (presenceEnabled) {
 }
 
 
+// The roster action menu is fixed to the screen so the table cannot clip it.
+const closeActionMenus = (except) => {
+  document.querySelectorAll(".roster-action-menu[open]").forEach((menu) => {
+    if (menu !== except) menu.open = false;
+  });
+};
+document.addEventListener("toggle", (event) => {
+  const menu = event.target;
+  if (!menu.matches?.(".roster-action-menu") || !menu.open) return;
+  closeActionMenus(menu);
+  const items = menu.querySelector(".roster-action-menu-items");
+  const trigger = menu.querySelector("summary").getBoundingClientRect();
+  // A transformed ancestor (the page-enter animation) shifts fixed elements, so measure that offset.
+  items.style.top = items.style.left = "0px";
+  const origin = items.getBoundingClientRect();
+  const below = trigger.bottom + 4;
+  const fitsBelow = below + origin.height <= window.innerHeight;
+  items.style.top = `${(fitsBelow ? below : Math.max(4, trigger.top - 4 - origin.height)) - origin.top}px`;
+  items.style.left = `${Math.max(4, trigger.right - origin.width) - origin.left}px`;
+}, true);
+document.addEventListener("click", (event) => {
+  const menu = event.target.closest(".roster-action-menu");
+  closeActionMenus(event.target.closest(".roster-action-menu-items button") ? null : menu);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeActionMenus();
+});
+window.addEventListener("scroll", () => closeActionMenus(), true);
+window.addEventListener("resize", () => closeActionMenus());
+
 const addUserPopup = document.getElementById("addUserPopup");
 const openAddUserPopup = document.getElementById("openAddUserPopup");
 const closeAddUserPopup = document.getElementById("closeAddUserPopup");
@@ -611,6 +641,8 @@ if (editUserPopup && closeEditUserPopup) {
       } = button.dataset;
 
       editOriginalDiscordId.value = discordId || "";
+      document.getElementById("editUserName").textContent = displayName || discordUser || discordId || "";
+      document.getElementById("editForcePasswordReset").checked = false;
       editDiscordId.value = discordId || "";
       editDisplayName.value = displayName || "";
       editDiscordUser.value = discordUser || "";
@@ -655,6 +687,19 @@ if (viewUserPopup && closeViewUserPopup) {
   const viewPromotionStatus = document.getElementById("viewPromotionStatus");
   const viewInactivityStatus = document.getElementById("viewInactivityStatus");
   const viewUserTimeline = document.getElementById("viewUserTimeline");
+  const viewTimeInGrade = document.getElementById("viewTimeInGrade");
+  const viewTabs = viewUserPopup.querySelectorAll("[data-view-tab]");
+  const showViewTab = (name) => {
+    viewTabs.forEach((tab) => {
+      const active = tab.dataset.viewTab === name;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-pressed", String(active));
+    });
+    viewUserPopup.querySelectorAll("[data-view-panel]").forEach((panel) => {
+      panel.hidden = panel.dataset.viewPanel !== name;
+    });
+  };
+  viewTabs.forEach((tab) => tab.addEventListener("click", () => showViewTab(tab.dataset.viewTab)));
 
   viewButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -687,14 +732,15 @@ if (viewUserPopup && closeViewUserPopup) {
       if (viewUserTimeline) {
         const events = [
           { date: hireDate, text: 'Joined Drowsy Vocals' },
-          { date: lastPromotion, text: 'Last promotion' },
-          { date: '', text: `Current activity: ${activity || 'Not assigned'}` }
-        ].filter((event) => event.date || event.text);
-        viewUserTimeline.innerHTML = events.map((event) => `<li><strong>${escapeHtml(event.date || 'Current')}</strong> ${escapeHtml(event.text)}</li>`).join('');
+          { date: lastPromotion, text: 'Last promotion' }
+        ].filter((event) => event.date);
+        viewUserTimeline.innerHTML = events.length
+          ? events.map((event) => `<li><strong>${escapeHtml(event.date)}</strong> ${escapeHtml(event.text)}</li>`).join('')
+          : '<li>Nothing recorded yet.</li>';
       }
 
       if (viewAvatar) {
-        viewAvatar.innerHTML = renderAvatarHtml({ discordId, displayName, avatarUrl }, 96, false);
+        viewAvatar.innerHTML = renderAvatarHtml({ discordId, displayName, avatarUrl }, 112, false);
       }
 
       if (viewUserHeader) {
@@ -741,6 +787,7 @@ if (viewUserPopup && closeViewUserPopup) {
       viewHireDate.textContent = hireDate || "";
       viewOnboarding.textContent = onboardingComplete ? "Complete" : "Pending";
       viewHostTraining.textContent = hostTrainingComplete ? "Complete" : "Pending";
+      if (viewTimeInGrade) viewTimeInGrade.textContent = timeInGrade || "0";
 
       const viewUserBadgesList = document.getElementById("viewUserBadgesList");
       const awardBadgeDiscordId = document.getElementById("awardBadgeDiscordId");
@@ -774,7 +821,7 @@ if (viewUserPopup && closeViewUserPopup) {
 
       if (viewPromotionStatus) {
         if (promotionReady) {
-          viewPromotionStatus.innerHTML = `<span style="color:#10b981;font-weight:bold;">🚀 Ready for promotion (${timeInGrade || 0} / ${minDaysRequired || 0} days in grade)</span>`;
+          viewPromotionStatus.innerHTML = `<span style="color:#6ee7b7;">Ready for promotion (${timeInGrade || 0} / ${minDaysRequired || 0} days in grade)</span>`;
         } else if (minDaysRequired) {
           viewPromotionStatus.textContent = `${timeInGrade || 0} / ${minDaysRequired} days in grade required`;
         } else {
@@ -784,14 +831,16 @@ if (viewUserPopup && closeViewUserPopup) {
 
       if (viewInactivityStatus) {
         if (inactiveRisk) {
-          viewInactivityStatus.innerHTML = `<span style="color:#ef4444;font-weight:bold;">⚠️ Alert: ${escapeHtml(inactivityReason || 'Inactivity Warning')}</span>`;
+          viewInactivityStatus.innerHTML = `<span style="color:#fca5a5;">Alert: ${escapeHtml(inactivityReason || 'Inactivity Warning')}</span>`;
         } else {
           const seenText = daysSinceSeen ? `Last seen ${daysSinceSeen}d ago` : 'Active / Recently seen';
           viewInactivityStatus.textContent = `Good standing (${seenText})`;
         }
       }
 
+      showViewTab("profile");
       viewUserPopup.showModal();
+      viewUserPopup.scrollTop = 0;
     });
   });
 
@@ -831,7 +880,7 @@ if (addStrikePopup && closeAddStrikePopup) {
       const { discordId, displayName, strikes, suspended } = button.dataset;
 
       strikeDiscordId.value = discordId || "";
-      strikeDisplayName.value = displayName || "";
+      strikeDisplayName.textContent = displayName || "";
       if (suspensionDiscordId) suspensionDiscordId.value = discordId || "";
       if (suspensionButton) {
         const isSuspended = suspended === "1";
@@ -907,8 +956,11 @@ if (promoteUserPopup && closePromoteUserPopup) {
 
   const openRankDialog = (discordId, displayName, accountType, actionType) => {
     promoteDiscordId.value = discordId || "";
-    promoteDisplayName.value = displayName || "";
+    promoteDisplayName.textContent = displayName || "";
     currentRank.value = accountType || "";
+    const actionLabel = actionType === "demote" ? "Demote" : "Promote";
+    document.getElementById("promoteTitle").textContent = actionLabel;
+    document.getElementById("promoteSubmit").textContent = actionLabel;
     rankActionType.value = actionType;
 
     let targetRank = accountType || "Tired Esquire";

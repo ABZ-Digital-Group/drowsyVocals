@@ -257,7 +257,10 @@
                                         <span class="material-symbols-outlined">arrow_downward</span>
                                         <span>Demote</span>
                                     </button>
-                                    <button class="delBtn" type="button" onclick="deleteUser('<%= user.login.discordId %>')">
+                                    <button class="delBtn" type="button"
+                                        data-discord-id="<%= user.login.discordId %>"
+                                        data-display-name="<%= user.displayName || user.discordUser || user.login.discordId %>"
+                                        onclick="deleteUser(this.dataset.discordId, this.dataset.displayName)">
                                         <span class="material-symbols-outlined">delete</span>
                                         <span>Delete</span>
                                     </button> 
@@ -427,80 +430,90 @@
             </dialog>
 
             <dialog id="viewUserPopup">
+                <button type="button" id="closeViewUserPopup" class="view-user-close" aria-label="Close profile">&times;</button>
                 <div class="view-user-header">
                     <div id="viewAvatar" class="view-user-avatar"></div>
-                    <div>
+                    <div class="view-user-identity">
                         <h2 id="viewDisplayName"></h2>
                         <p class="view-user-subtitle" id="viewDiscordUser"></p>
                     </div>
                 </div>
-                <div id="viewDiscordPresence" class="view-discord-presence" hidden></div>
-                <div class="view-user-details">
-                    <div class="view-user-detail">
-                        <span>Rank</span>
-                        <strong id="viewAccountType"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Discord ID</span>
-                        <strong id="viewDiscordId"></strong>
-                    </div>
+                <div class="view-user-tags">
+                    <span class="account-badge" id="viewAccountType" title="Rank"></span>
                     <% if (!housePointsArchived) { %>
-                    <div class="view-user-detail">
-                        <span>House</span>
-                        <strong id="viewHouse"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>House Points</span>
-                        <strong id="viewHousePoints"></strong>
-                    </div>
+                    <span class="account-badge" id="viewHouse" title="House"></span>
                     <% } %>
-                    <div class="view-user-detail">
-                        <span>Shift</span>
-                        <strong id="viewShift"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Activity</span>
-                        <strong id="viewActivity"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Weeks Activity</span>
-                        <strong id="viewWeeksActivity"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Hire Date</span>
-                        <strong id="viewHireDate"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Onboarding</span>
-                        <strong id="viewOnboarding"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Host Training</span>
-                        <strong id="viewHostTraining"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Promotion Readiness</span>
-                        <strong id="viewPromotionStatus"></strong>
-                    </div>
-                    <div class="view-user-detail">
-                        <span>Activity Health</span>
-                        <strong id="viewInactivityStatus"></strong>
-                    </div>
+                    <span class="account-badge" id="viewShift" title="Shift"></span>
                 </div>
 
-                <!-- Badges & Achievements Section -->
-                <div class="staff-timeline" style="margin-top: 16px;">
-                    <span>Earned Staff Badges & Commendations</span>
-                    <div id="viewUserBadgesList" class="badges-mini-grid" style="margin-top: 8px;"></div>
-                </div>
+                <div class="view-user-body">
+                    <div id="viewDiscordPresence" class="view-discord-presence" hidden></div>
+
+                    <nav class="settings-tabs-nav view-user-tabs" aria-label="Profile sections">
+                        <button type="button" class="settings-tab-btn is-active" data-view-tab="profile" aria-pressed="true">Profile</button>
+                        <button type="button" class="settings-tab-btn" data-view-tab="badges" aria-pressed="false">Badges</button>
+                        <button type="button" class="settings-tab-btn" data-view-tab="timeline" aria-pressed="false">Timeline</button>
+                    </nav>
+
+                    <div data-view-panel="profile">
+                        <div class="view-user-stats">
+                            <% if (!housePointsArchived) { %>
+                            <div><strong id="viewHousePoints"></strong><span>house points</span></div>
+                            <% } %>
+                            <div><strong id="viewWeeksActivity"></strong><span>weeks active</span></div>
+                            <div><strong id="viewTimeInGrade"></strong><span>days in grade</span></div>
+                        </div>
+
+                        <div class="view-user-columns">
+                        <section>
+                        <h3>Staff details</h3>
+                        <div class="account-info-grid">
+                            <div class="account-info-item full-width">
+                                <span class="account-info-label">Discord ID</span>
+                                <span class="account-info-val" id="viewDiscordId"></span>
+                            </div>
+                            <div class="account-info-item">
+                                <span class="account-info-label">Hire date</span>
+                                <span class="account-info-val" id="viewHireDate"></span>
+                            </div>
+                            <div class="account-info-item">
+                                <span class="account-info-label">Activity</span>
+                                <span class="account-info-val" id="viewActivity"></span>
+                            </div>
+                            <div class="account-info-item full-width">
+                                <span class="account-info-label">Activity health</span>
+                                <span class="account-info-val" id="viewInactivityStatus"></span>
+                            </div>
+                        </div>
+                        </section>
+
+                        <section>
+                        <h3>Training</h3>
+                        <div class="account-info-grid">
+                            <div class="account-info-item">
+                                <span class="account-info-label">Onboarding</span>
+                                <span class="account-info-val" id="viewOnboarding"></span>
+                            </div>
+                            <div class="account-info-item">
+                                <span class="account-info-label">Host training</span>
+                                <span class="account-info-val" id="viewHostTraining"></span>
+                            </div>
+                            <div class="account-info-item full-width">
+                                <span class="account-info-label">Promotion readiness</span>
+                                <span class="account-info-val" id="viewPromotionStatus"></span>
+                            </div>
+                        </div>
+                        </section>
+                        </div>
+                    </div>
+
+                    <div data-view-panel="badges" hidden>
+                        <div id="viewUserBadgesList" class="badges-mini-grid"></div>
 
                 <% if (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper) { %>
                 <!-- Management: Award Commendation Badge -->
-                <details class="settings-accordion" style="margin-top: 14px; padding: 10px 14px;">
-                    <summary style="font-size: 0.85em; font-weight: bold; color: var(--moonlight-yellow);">
-                        <span class="material-symbols-outlined" style="font-size: 1.15em;">military_tech</span>
-                        <span>Award Special Commendation Badge</span>
-                    </summary>
+                <details class="view-user-award">
+                    <summary>Award a commendation badge</summary>
                     <form action="/badges/award" method="POST" style="margin-top: 12px; display: flex; flex-direction: column; gap: 8px;">
                         <input type="hidden" id="awardBadgeDiscordId" name="discordId">
 
@@ -540,160 +553,208 @@
                 </details>
                 <% } %>
 
-                <div class="staff-timeline"><span>Profile timeline</span><ul id="viewUserTimeline"></ul></div>
-                <button type="button" id="closeViewUserPopup" style="margin-top: 14px;">Close</button>
+                    </div>
+
+                    <div data-view-panel="timeline" hidden>
+                        <ul id="viewUserTimeline"></ul>
+                    </div>
+                </div>
             </dialog>
 
-            <dialog id="addStrikePopup">
-                <form action="/add-strike" method="POST">
+            <dialog id="addStrikePopup" class="action-popup">
+                <header class="action-popup-header">
+                    <div>
+                        <h2>Strikes</h2>
+                        <p id="strikeDisplayName"></p>
+                    </div>
+                    <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+                </header>
+                <form action="/add-strike" method="POST" class="action-popup-body">
                     <input type="hidden" id="strikeDiscordId" name="discordId" required>
 
-                    <label for="strikeDisplayName">User:</label>
-                    <input type="text" id="strikeDisplayName" readonly>
-                    <br>
-
-                    <label for="strikeCount"><b>Strike Count</b></label>
+                    <label for="strikeCount">Strike count</label>
                     <select name="count" id="strikeCount" required>
                         <option value="1">1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
                     </select>
-                    <br>
 
-                    <label for="strikeReason">Reason:</label>
+                    <label for="strikeReason">Reason</label>
                     <textarea id="strikeReason" name="reason" rows="3" required></textarea>
 
-                    <div class="dialog-buttons">
-                        <button type="submit">Issue Strike</button>
+                    <div class="action-popup-footer">
                         <button type="button" id="closeAddStrikePopup">Cancel</button>
+                        <button type="submit">Issue strike</button>
                     </div>
                 </form>
-                <hr>
-                <p><b>Existing Strikes</b></p>
-                <ul id="manageStrikesList"></ul>
-                <form action="/toggle-suspension" method="POST" id="suspensionForm" onsubmit="return confirm('Change this account suspension status?');">
-                    <input type="hidden" id="suspensionDiscordId" name="discordId" required>
-                    <button type="submit" id="suspensionButton" class="settings-btn settings-btn-danger settings-btn-sm">Suspend Account</button>
-                </form>
+                <div class="action-popup-body action-popup-extra">
+                    <h3>Existing strikes</h3>
+                    <ul id="manageStrikesList"></ul>
+                    <form action="/toggle-suspension" method="POST" id="suspensionForm" onsubmit="return confirm('Change this account suspension status?');">
+                        <input type="hidden" id="suspensionDiscordId" name="discordId" required>
+                        <button type="submit" id="suspensionButton" class="settings-btn settings-btn-danger settings-btn-sm">Suspend Account</button>
+                    </form>
+                </div>
             </dialog>
 
-            <dialog id="editUserPopup">
-                <form action="/update-user" method="POST">
+            <dialog id="editUserPopup" class="action-popup action-popup-wide">
+                <header class="action-popup-header">
+                    <div>
+                        <h2>Edit staff member</h2>
+                        <p id="editUserName"></p>
+                    </div>
+                    <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+                </header>
+                <form action="/update-user" method="POST" class="action-popup-body">
                     <input type="hidden" id="editOriginalDiscordId" name="originalDiscordId" required>
 
-                    <label for="editDiscordId">Discord ID:</label>
-                    <input type="text" id="editDiscordId" name="discordId" required>
-                    <br>
+                    <h3>Profile</h3>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="editDisplayName">Display name</label>
+                            <input type="text" id="editDisplayName" name="displayName" required>
+                        </div>
+                        <div>
+                            <label for="editDiscordUser">Discord user</label>
+                            <input type="text" id="editDiscordUser" name="discordUser" required>
+                        </div>
+                        <div>
+                            <label for="editDiscordId">Discord ID</label>
+                            <input type="text" id="editDiscordId" name="discordId" required>
+                        </div>
+                        <div>
+                            <label for="editAccountType">Rank</label>
+                            <select name="accountType" id="editAccountType">
+                                <% settings.ranks.forEach(function(rank) { %>
+                                <option value="<%= rank.name %>"><%= rank.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
 
-                    <label for="editDisplayName">Display Name:</label>
-                    <input type="text" id="editDisplayName" name="displayName" required>
-                    <br>
+                    <h3>Dates and activity</h3>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="editHireDate">Hire date</label>
+                            <input type="date" id="editHireDate" name="hireDate" required>
+                        </div>
+                        <div>
+                            <label for="editLastPromotion">Promotion / demotion date</label>
+                            <input type="date" id="editLastPromotion" name="lastPromotion" required>
+                        </div>
+                        <div>
+                            <label for="editActivity">Activity</label>
+                            <select name="activity" id="editActivity">
+                                <% settings.activities.forEach(function(act) { %>
+                                <option value="<%= act.name %>"><%= act.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="editWeeksActivity">Weeks activity</label>
+                            <input type="number" step="0.01" id="editWeeksActivity" name="weeksActivity" required>
+                        </div>
+                        <div>
+                            <label for="editShift">Shift</label>
+                            <select name="shift" id="editShift">
+                                <% settings.shifts.forEach(function(shift) { %>
+                                <option value="<%= shift.name %>"><%= shift.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <% if (!housePointsArchived) { %>
+                        <div>
+                            <label for="editHouse">House</label>
+                            <select name="house" id="editHouse">
+                                <% settings.houses.forEach(function(house) { %>
+                                <option value="<%= house.name %>"><%= house.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="editHousePoints">House points</label>
+                            <input type="number" id="editHousePoints" name="housePoints" required>
+                        </div>
+                        <% } %>
+                    </div>
 
-                    <label for="editDiscordUser">Discord User:</label>
-                    <input type="text" id="editDiscordUser" name="discordUser" required>
-                    <br>
-
-                    <label for="editAccountType"><b>Account Type</b></label>
-                    <select name="accountType" id="editAccountType">
-                        <% settings.ranks.forEach(function(rank) { %>
-                        <option value="<%= rank.name %>"><%= rank.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-
-                    <label for="editHireDate">Hire Date:</label>
-                    <input type="date" id="editHireDate" name="hireDate" required>
-                    <br>
-
-                    <label for="editLastPromotion">Promotion / Demotion Date:</label>
-                    <input type="date" id="editLastPromotion" name="lastPromotion" required>
-                    <br>
-
-                    <label for="editPassword">Password (optional):</label>
+                    <h3>Sign-in and training</h3>
+                    <label for="editPassword">New password (optional)</label>
                     <input type="password" id="editPassword" name="password" placeholder="Leave blank to keep current password">
-                    <label class="checkbox-label" for="editForcePasswordReset">
-                        <input type="checkbox" id="editForcePasswordReset" name="forcePasswordReset">
-                        Require password reset on next sign-in
-                    </label>
-                    <hr>
+                    <div class="action-popup-checks">
+                        <label class="checkbox-label" for="editForcePasswordReset">
+                            <input type="checkbox" id="editForcePasswordReset" name="forcePasswordReset">
+                            Require password reset on next sign-in
+                        </label>
+                        <label class="checkbox-label" for="editOnboardingComplete">
+                            <input type="checkbox" id="editOnboardingComplete" name="onboardingComplete">
+                            Onboarding complete
+                        </label>
+                        <label class="checkbox-label" for="editHostTrainingComplete">
+                            <input type="checkbox" id="editHostTrainingComplete" name="hostTrainingComplete">
+                            Host training complete
+                        </label>
+                    </div>
 
-                    <% if (!housePointsArchived) { %>
-                    <label for="editHouse"><b>House</b></label>
-                    <select name="house" id="editHouse">
-                        <% settings.houses.forEach(function(house) { %>
-                        <option value="<%= house.name %>"><%= house.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-
-                    <label for="editHousePoints">House Points:</label>
-                    <input type="number" id="editHousePoints" name="housePoints" required>
-                    <br>
-                    <% } %>
-
-                    <label for="editActivity">Activity:</label>
-                    <select name="activity" id="editActivity">
-                        <% settings.activities.forEach(function(act) { %>
-                        <option value="<%= act.name %>"><%= act.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-
-                    <label for="editWeeksActivity">Weeks Activity:</label>
-                    <input type="number" step="0.01" id="editWeeksActivity" name="weeksActivity" required>
-                    <br>
-                    <label for="editShift"><b>Shift</b></label>
-                    <select name="shift" id="editShift">
-                        <% settings.shifts.forEach(function(shift) { %>
-                        <option value="<%= shift.name %>"><%= shift.name %></option>
-                        <% }); %>
-                    </select>
-                    <hr>
-                    <label class="checkbox-label" for="editOnboardingComplete">
-                        <input type="checkbox" id="editOnboardingComplete" name="onboardingComplete">
-                        Onboarding Complete
-                    </label>
-                    <label class="checkbox-label" for="editHostTrainingComplete">
-                        <input type="checkbox" id="editHostTrainingComplete" name="hostTrainingComplete">
-                        Host Training Complete
-                    </label>
-
-                    <div class="dialog-buttons">
-                        <button type="submit">Save Changes</button>
+                    <div class="action-popup-footer">
                         <button type="button" id="closeEditUserPopup">Cancel</button>
+                        <button type="submit">Save changes</button>
                     </div>
                 </form>
             </dialog>
 
-            <dialog id="promoteUserPopup">
-                <form action="/promote-user" method="POST">
+            <dialog id="promoteUserPopup" class="action-popup">
+                <header class="action-popup-header">
+                    <div>
+                        <h2 id="promoteTitle">Promote</h2>
+                        <p id="promoteDisplayName"></p>
+                    </div>
+                    <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+                </header>
+                <form action="/promote-user" method="POST" class="action-popup-body">
                     <input type="hidden" id="rankActionType" name="rankActionType" value="promote">
                     <input type="hidden" id="promoteDiscordId" name="discordId" required>
 
-                    <label for="promoteDisplayName">User:</label>
-                    <input type="text" id="promoteDisplayName" readonly>
-                    <br>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="currentRank">Current rank</label>
+                            <input type="text" id="currentRank" readonly>
+                        </div>
+                        <div>
+                            <label for="promoteAccountType">New rank</label>
+                            <select name="accountType" id="promoteAccountType" required>
+                                <% settings.ranks.forEach(function(rank) { %>
+                                <option value="<%= rank.name %>"><%= rank.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
 
-                    <label for="currentRank">Current Rank:</label>
-                    <input type="text" id="currentRank" readonly>
-                    <br>
-
-                    <label for="promoteAccountType"><b>New Rank</b></label>
-                    <select name="accountType" id="promoteAccountType" required>
-                        <% settings.ranks.forEach(function(rank) { %>
-                        <option value="<%= rank.name %>"><%= rank.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-
-                    <label for="effectiveDate">(Promotion/Demotion) Date:</label>
+                    <label for="effectiveDate">Date it takes effect</label>
                     <input type="date" id="effectiveDate" name="effectiveDate">
 
-                    <div class="dialog-buttons">
-                        <button type="submit">Promote/Demote User</button>
+                    <div class="action-popup-footer">
                         <button type="button" id="closePromoteUserPopup">Cancel</button>
+                        <button type="submit" id="promoteSubmit">Promote</button>
                     </div>
                 </form>
+            </dialog>
+
+            <dialog id="deleteUserPopup" class="action-popup">
+                <header class="action-popup-header">
+                    <div>
+                        <h2>Delete staff member</h2>
+                        <p id="deleteUserName"></p>
+                    </div>
+                    <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+                </header>
+                <div class="action-popup-body">
+                    <p>Are you sure you want to delete this user?</p>
+                    <div class="action-popup-footer">
+                        <button type="button" onclick="this.closest('dialog').close()" autofocus>Cancel</button>
+                        <button type="submit" form="deleteUserForm" class="is-danger">Delete</button>
+                    </div>
+                </div>
             </dialog>
             
         </main>
@@ -712,11 +773,10 @@
         <script>
             window.APP_RANKS = <%- serializeForInlineScript(settings.ranks.map(function(rank) { return rank.name; })) %>;
 
-            function deleteUser(discordId) {
-                if(confirm('Are you sure you want to delete this user?')) {
-                    document.getElementById('deleteDiscordId').value = discordId;
-                    document.getElementById('deleteUserForm').submit();
-                }
+            function deleteUser(discordId, displayName) {
+                document.getElementById('deleteDiscordId').value = discordId;
+                document.getElementById('deleteUserName').textContent = displayName;
+                document.getElementById('deleteUserPopup').showModal();
             }
 
             function removeStrike(discordId, strikeId) {

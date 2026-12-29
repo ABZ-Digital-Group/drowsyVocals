@@ -647,6 +647,22 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Tidier roster actions',
+        changes: [
+            'The Actions menu is a cleaner list, with Delete set apart, and it is no longer cut off on lower rows.',
+            'Strikes, Edit, Promote, Demote and Delete have matching pop-ups that show who you are changing.'
+        ]
+    },
+    {
+        date: '2026-12-29',
+        title: 'New look for roster profiles',
+        changes: [
+            'Staff profile pop-ups now have a banner, rank, house and shift tags, and boxed details.',
+            'Profile, Badges and Timeline are on separate tabs, so there is much less scrolling.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Simpler account page',
         changes: [
             'Your account is split into Profile, Badges, Attendance and Account Settings, using tabs under your name.',
