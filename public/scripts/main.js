@@ -370,8 +370,8 @@ const refreshRosterWithoutReload = async () => {
       }
     });
 
-    const currentStats = document.querySelector(".settings-stats-bar");
-    const updatedStats = parsedDocument.querySelector(".settings-stats-bar");
+    const currentStats = document.querySelector(".roster-counts");
+    const updatedStats = parsedDocument.querySelector(".roster-counts");
     if (currentStats && updatedStats) currentStats.innerHTML = updatedStats.innerHTML;
   } catch (error) {
     console.warn("Live roster update failed:", error.message);

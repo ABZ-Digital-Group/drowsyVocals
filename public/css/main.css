@@ -5753,11 +5753,11 @@ html[data-theme="dark"] .event-toolkit-add-form label > span {
 
 .roster-content table input[type="checkbox"] {
     margin-right: 10px;
-    background-color: var(--night-indigo);
-    width: 18px;
-    height: 18px;
-    border: 1px solid var(--cloud-white);
-    border-radius: 3px;
+    background-color: #fff;
+    width: 20px;
+    height: 20px;
+    border: 2px solid #6b6892;
+    border-radius: 4px;
     -webkit-appearance: none;
     appearance: none;
     cursor: pointer;
@@ -5781,7 +5781,7 @@ html[data-theme="dark"] .event-toolkit-add-form label > span {
 }
 
 .roster-content table input[type="checkbox"]:checked {
-    background-color: var(--cloud-white);
+    background-color: #4a4680;
 }
 
 .roster-content table input[type="checkbox"]:checked::after {
@@ -5790,12 +5790,82 @@ html[data-theme="dark"] .event-toolkit-add-form label > span {
     width: 5px;
     height: 10px;
     margin: 1px auto;
-    border: solid var(--night-indigo);
+    border: solid #fff;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
 }   
 
+.roster-header {
+    margin-bottom: 20px;
+    text-align: left;
+}
 
+.roster-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.roster-title-row h1 {
+    margin: 0;
+    color: var(--night-indigo);
+    font-size: 2.4em;
+}
+
+.roster-title-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.roster-title-actions form {
+    margin: 0;
+}
+
+.roster-counts {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0 0;
+}
+
+.roster-counts span {
+    padding: 12px 8px;
+    border: 1px solid var(--night-indigo);
+    border-radius: 4px;
+    text-align: center;
+}
+
+.roster-counts strong {
+    display: block;
+    font-size: 1.5em;
+}
+
+@media (max-width: 900px) {
+    .roster-counts {
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    }
+}
+
+.roster-header .online-now-bar {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: 14px 0 22px;
+}
+
+.roster-header .roster-filters {
+    margin: 0;
+}
+
+.roster-header .roster-filters input {
+    flex: 2 1 220px;
+}
 
 table {
     width: 100%;

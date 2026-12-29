@@ -647,6 +647,14 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Tidier top of the staff roster',
+        changes: [
+            'The roster heading is simpler and the staff counts sit in plain boxes.',
+            'Attendance boxes no longer look ticked when they are not.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Tidier check-ins and LOA pages',
         changes: [
             'Check-ins and Leave of Absence now have the same side menu as Settings and show one section at a time.',

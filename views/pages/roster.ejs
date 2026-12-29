@@ -11,43 +11,35 @@
         <main>
             <% const housePointsArchived = typeof archivedPages !== 'undefined' && Array.isArray(archivedPages) && archivedPages.includes('house-points'); %>
             <!-- Header & Toolbar -->
-            <div class="settings-header">
-                <div class="settings-header-top">
-                    <div>
-                        <p class="profile-eyebrow">Personnel & Roster Directory</p>
-                        <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">Staff Roster</h1>
-                        <p class="profile-subtitle">Live directory of community hosts, staff ranks, shift allocations, and attendance records.</p>
-                    </div>
+            <div class="roster-header">
+                <div class="roster-title-row">
+                    <h1>Staff Roster</h1>
 
-                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                        <% if (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper) { %>
-                        <div class="roster-actions" style="margin: 0; display: flex; gap: 8px; flex-wrap: wrap;">
-                            <button class="action-button action-button-primary" type="button" id="openAddUserPopup">
-                                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
-                                Add User
-                            </button>
-                            <button class="action-button action-button-primary" type="button" id="openAddHostPopup">
-                                <span class="material-symbols-outlined" aria-hidden="true">mic</span>
-                                Add Host
-                            </button>
-                            <button class="action-button action-button-primary" form="attendanceForm" type="submit">
-                                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
-                                Save Attendance
-                            </button>
-                            <form action="/reset-attendance" method="POST" onsubmit="return confirm('<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset attendance for this week?' : 'Submit a request to reset attendance for this week?'; %>');" style="margin: 0;">
-                                <input type="hidden" name="week" value="<%= currentWeek %>">
-                                <button class="action-button action-button-primary" type="submit">
-                                    <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
-                                    <%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset' : 'Request Reset' %>
-                                </button>
-                            </form>
-                        </div>
-                        <% } %>
+                    <% if (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper) { %>
+                    <div class="roster-title-actions">
+                        <button class="action-button action-button-primary" type="button" id="openAddUserPopup">Add User</button>
+                        <button class="action-button action-button-primary" type="button" id="openAddHostPopup">Add Host</button>
+                        <form action="/reset-attendance" method="POST" onsubmit="return confirm('<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset attendance for this week?' : 'Submit a request to reset attendance for this week?'; %>');">
+                            <input type="hidden" name="week" value="<%= currentWeek %>">
+                            <button class="action-button action-button-primary" type="submit"><%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset' : 'Request Reset' %></button>
+                        </form>
+                        <button class="action-button action-button-primary" form="attendanceForm" type="submit">Save Attendance</button>
                     </div>
+                    <% } %>
                 </div>
 
+                <p class="roster-counts">
+                    <span><strong><%= totalUsers %></strong> staff</span>
+                    <span><strong><%= activeUsers %></strong> active</span>
+                    <span><strong><%= semiActiveUsers %></strong> semi-active</span>
+                    <span><strong><%= loaUsers %></strong> on LOA</span>
+                    <span><strong><%= inactiveUsers %></strong> inactive</span>
+                    <span><strong><%= promotionReadyUsers %></strong> ready for promotion</span>
+                    <span><strong><%= inactivityRiskUsers %></strong> inactivity alerts</span>
+                </p>
+
                 <!-- Online Now Bar -->
-                <div class="online-now-bar" id="onlineNowBar" style="margin-top: 18px;">
+                <div class="online-now-bar" id="onlineNowBar">
                     <span class="online-now-label">Online now:</span>
                     <div class="online-now-avatars">
                         <% onlineUsers.forEach(function(onlineUser) { %>
@@ -66,68 +58,9 @@
                     </div>
                 </div>
 
-                <!-- Stats Summary Ribbon -->
-                <div class="settings-stats-bar" style="margin-top: 18px;">
-                    <div class="settings-stat-item">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: var(--misty-blue);">group</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">Total Staff</span>
-                            <span class="settings-stat-val"><%= totalUsers %></span>
-                        </div>
-                    </div>
-
-                    <div class="settings-stat-item">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: #34d399;">person_check</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">Active Staff</span>
-                            <span class="settings-stat-val" style="color: #34d399;"><%= activeUsers %></span>
-                        </div>
-                    </div>
-
-                    <div class="settings-stat-item">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: var(--moonlight-yellow);">timelapse</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">Semi-Active</span>
-                            <span class="settings-stat-val" style="color: var(--moonlight-yellow);"><%= semiActiveUsers %></span>
-                        </div>
-                    </div>
-
-                    <div class="settings-stat-item">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: var(--misty-blue);">flight</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">On LOA</span>
-                            <span class="settings-stat-val" style="color: var(--misty-blue);"><%= loaUsers %></span>
-                        </div>
-                    </div>
-
-                    <div class="settings-stat-item">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: #f87171;">person_off</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">Inactive Staff</span>
-                            <span class="settings-stat-val" style="color: #f87171;"><%= inactiveUsers %></span>
-                        </div>
-                    </div>
-
-                    <div class="settings-stat-item" style="border: 1px solid #05966955; background: #064e3b22;">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: #34d399;">rocket_launch</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">Promo Ready</span>
-                            <span class="settings-stat-val" style="color: #34d399;"><%= promotionReadyUsers %> 🚀</span>
-                        </div>
-                    </div>
-
-                    <div class="settings-stat-item" style="border: 1px solid #d9770655; background: #78350f22;">
-                        <span class="material-symbols-outlined settings-stat-icon" style="color: var(--moonlight-yellow);">warning</span>
-                        <div class="settings-stat-info">
-                            <span class="settings-stat-label">Inactive Alerts</span>
-                            <span class="settings-stat-val" style="color: var(--moonlight-yellow);"><%= inactivityRiskUsers %> ⚠️</span>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Search & Filters Toolbar -->
-                <div class="roster-filters" style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;" aria-label="Filter roster">
-                    <input id="rosterSearch" type="search" placeholder="🔍 Search staff by name, user, ID..." style="flex: 2; min-width: 220px;">
+                <div class="roster-filters" aria-label="Filter roster">
+                    <input id="rosterSearch" type="search" placeholder="Search staff by name, user, ID...">
                     <select id="rosterRankFilter"><option value="">All Ranks</option><% settings.ranks.forEach(function(rank) { %><option value="<%= rank.name.toLowerCase() %>"><%= rank.name %></option><% }); %></select>
                     <% if (!housePointsArchived) { %>
                     <select id="rosterHouseFilter"><option value="">All Houses</option><% settings.houses.forEach(function(house) { %><option value="<%= house.name.toLowerCase() %>"><%= house.name %></option><% }); %></select>
