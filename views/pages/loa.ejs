@@ -95,7 +95,7 @@
                                             </div>
                                             <p class="record-text"><%= activeReq.reason %></p>
                                             <% if (activeReq.placedByAdmin) { %><small>Placed by admin</small><% } %>
-                                            <form action="/admin/end-loa" method="POST" class="record-actions" data-name="<%= activeReq.displayName %>" onsubmit="return confirm('End LOA early for ' + this.dataset.name + '?');">
+                                            <form action="/admin/end-loa" method="POST" class="record-actions" data-confirm="Are you sure you want to end this LOA early?" data-confirm-title="End LOA early" data-confirm-subtitle="<%= activeReq.displayName %>" data-confirm-label="End LOA" data-confirm-danger>
                                                 <input type="hidden" name="discordId" value="<%= activeReq.discordId %>">
                                                 <input type="hidden" name="requestId" value="<%= activeReq.id %>">
                                                 <button type="submit" class="settings-btn settings-btn-danger">End LOA early</button>

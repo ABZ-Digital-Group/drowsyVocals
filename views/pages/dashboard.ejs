@@ -205,7 +205,7 @@
                                                     <span><%= item.pinned ? 'Unpin' : 'Pin' %></span>
                                                 </button>
                                             </form>
-                                            <form action="/announcements/<%= item._id %>/delete" method="POST" onsubmit="return confirm('Remove this announcement?');" style="margin:0;">
+                                            <form action="/announcements/<%= item._id %>/delete" method="POST" data-confirm="Are you sure you want to remove this announcement?" data-confirm-title="Remove announcement" data-confirm-label="Remove" data-confirm-danger style="margin:0;">
                                                 <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm">
                                                     <span class="material-symbols-outlined" style="font-size:1em;">delete</span>
                                                     <span>Remove</span>

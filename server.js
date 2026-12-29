@@ -647,6 +647,14 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Matching pop-ups across the site',
+        changes: [
+            'Confirmation, warning and link pop-ups now use the site design instead of the plain browser boxes.',
+            'The profile background crop and required password change pop-ups match the same style.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'New layout for event brackets',
         changes: [
             'Brackets are picked from a row of buttons, giving the bracket itself the full page width.',

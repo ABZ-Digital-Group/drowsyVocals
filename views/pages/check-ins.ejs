@@ -98,7 +98,7 @@
                                             <input id="checkInAttachment_<%= checkIn._id %>" name="attachment" class="settings-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain">
                                             <button class="settings-btn settings-btn-primary" type="submit">Save edit</button>
                                         </form>
-                                        <form class="record-form" method="POST" action="/check-ins/<%= checkIn._id %>/delete" onsubmit="return confirm('Delete this check-in note?');">
+                                        <form class="record-form" method="POST" action="/check-ins/<%= checkIn._id %>/delete" data-confirm="Are you sure you want to delete this check-in note?" data-confirm-title="Delete check-in" data-confirm-label="Delete" data-confirm-danger>
                                             <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
                                             <button class="settings-btn settings-btn-danger" type="submit">Delete note</button>
                                         </form>

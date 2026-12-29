@@ -105,7 +105,7 @@
                                 data-event-start-iso="<%= event.scheduledStartTime %>"
                                 data-event-end-iso="<%= event.scheduledEndTime || '' %>"
                                 data-event-desc="<%= event.description || '' %>">Edit</button>
-                            <form action="/events/<%= event.id || event._id %>/delete" method="POST" data-title="<%= event.title %>" onsubmit="return confirm('Remove event ' + this.dataset.title + '?');">
+                            <form action="/events/<%= event.id || event._id %>/delete" method="POST" data-confirm="Are you sure you want to remove this event?" data-confirm-title="Remove event" data-confirm-subtitle="<%= event.title %>" data-confirm-label="Remove" data-confirm-danger>
                                 <button type="submit" class="event-action is-danger">Delete</button>
                             </form>
                             <% } %>
@@ -143,7 +143,7 @@
                         <% if (isManager) { %>
                         <div class="event-actions">
                             <button type="button" class="event-action editPopupBtn" data-id="<%= event.id || event._id %>" data-title="<%= event.title %>" data-location="<%= event.location || 'Discord' %>" data-host="<%= event.host || '' %>" data-description="<%= event.description || '' %>" data-start="<%= event.scheduledStartTime %>" data-end="<%= event.scheduledEndTime || '' %>">Edit</button>
-                            <form action="/pop-up/<%= event.id || event._id %>/delete" method="POST" onsubmit="return confirm('Remove this pop-up event?')">
+                            <form action="/pop-up/<%= event.id || event._id %>/delete" method="POST" data-confirm="Are you sure you want to remove this pop-up event?" data-confirm-title="Remove pop-up event" data-confirm-subtitle="<%= event.title %>" data-confirm-label="Remove" data-confirm-danger>
                                 <button type="submit" class="event-action is-danger">Delete</button>
                             </form>
                         </div>

@@ -2,6 +2,85 @@ const SEASONAL_OPT_OUT_KEY = 'drowsyVocalsSeasonalEffectsOptOut';
 const LEGACY_HALLOWEEN_OPT_OUT_KEY = 'drowsyVocalsHalloweenOptOut';
 const THEME_KEY = 'drowsyVocalsTheme';
 
+// Site-styled replacement for the browser's confirm, alert and prompt boxes
+const openSitePopup = ({ title, subtitle = '', message = '', inputLabel = '', confirmLabel = 'Confirm', cancelLabel = 'Cancel', danger = false }) => new Promise((resolve) => {
+  const popup = document.createElement('dialog');
+  popup.className = 'action-popup';
+  popup.innerHTML = `
+    <header class="action-popup-header">
+      <div><h2></h2><p></p></div>
+      <button type="button" class="action-popup-close" data-popup-cancel aria-label="Close">&times;</button>
+    </header>
+    <form class="action-popup-body" method="dialog">
+      <p></p>
+      <label for="sitePopupInput"></label>
+      <input id="sitePopupInput" type="text" autocomplete="off">
+      <div class="action-popup-footer">
+        <button type="button" data-popup-cancel></button>
+        <button type="submit" value="ok"></button>
+      </div>
+    </form>`;
+
+  const [subtitleEl, messageEl] = popup.querySelectorAll('p');
+  const label = popup.querySelector('label');
+  const input = popup.querySelector('input');
+  const cancelButton = popup.querySelector('.action-popup-footer [data-popup-cancel]');
+  const confirmButton = popup.querySelector('[value="ok"]');
+
+  popup.querySelector('h2').textContent = title;
+  subtitleEl.textContent = subtitle;
+  messageEl.textContent = message;
+  label.textContent = inputLabel;
+  cancelButton.textContent = cancelLabel;
+  confirmButton.textContent = confirmLabel;
+  confirmButton.classList.toggle('is-danger', danger);
+  if (!subtitle) subtitleEl.remove();
+  if (!message) messageEl.remove();
+  if (!inputLabel) {
+    label.remove();
+    input.remove();
+  }
+
+  popup.querySelectorAll('[data-popup-cancel]').forEach((button) => button.addEventListener('click', () => popup.close('')));
+  popup.addEventListener('close', () => {
+    const accepted = popup.returnValue === 'ok';
+    popup.remove();
+    if (inputLabel) resolve(accepted ? input.value.trim() : null);
+    else resolve(accepted);
+  });
+  if (!cancelLabel) cancelButton.remove();
+
+  document.body.appendChild(popup);
+  popup.showModal();
+  (inputLabel ? input : cancelLabel ? cancelButton : confirmButton).focus();
+});
+
+const confirmedForms = new WeakSet();
+
+// Forms and submit buttons marked with data-confirm ask before submitting
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  const { submitter } = event;
+  const source = submitter?.dataset.confirm ? submitter : form;
+  const { confirm: message, confirmTitle, confirmSubtitle, confirmLabel, confirmDanger } = source.dataset;
+  if (!message || confirmedForms.has(form)) return;
+
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const accepted = await openSitePopup({
+    title: confirmTitle || 'Please confirm',
+    subtitle: confirmSubtitle,
+    message,
+    confirmLabel,
+    danger: confirmDanger !== undefined
+  });
+  if (!accepted) return;
+
+  confirmedForms.add(form);
+  form.requestSubmit(submitter || undefined);
+  confirmedForms.delete(form);
+}, true);
+
 const readDarkMode = () => {
   try {
     return window.localStorage.getItem(THEME_KEY) === 'dark';
@@ -870,7 +949,7 @@ if (addStrikePopup && closeAddStrikePopup) {
       }
       if (!suspensionDiscordId.value) {
         event.preventDefault();
-        window.alert("Select a user before changing account suspension.");
+        openSitePopup({ title: "No user selected", message: "Select a user before changing account suspension.", confirmLabel: "OK", cancelLabel: "" });
       }
     });
   }
@@ -1047,16 +1126,23 @@ if (rosterPlanner) {
       removeDropzone.classList.add("is-drag-over");
     });
     removeDropzone.addEventListener("dragleave", () => removeDropzone.classList.remove("is-drag-over"));
-    removeDropzone.addEventListener("drop", (event) => {
+    removeDropzone.addEventListener("drop", async (event) => {
       event.preventDefault();
       removeDropzone.classList.remove("is-drag-over");
-      if (!draggedUser) return;
+      const user = draggedUser;
+      if (!user) return;
 
-      const discordId = draggedUser.dataset.discordId;
-      const displayName = draggedUser.querySelector("strong")?.textContent || discordId;
-      if (!window.confirm(`Exclude ${displayName} from this planned roster?`)) return;
+      const displayName = user.querySelector("strong")?.textContent || user.dataset.discordId;
+      const accepted = await openSitePopup({
+        title: "Exclude from roster",
+        subtitle: displayName,
+        message: "Exclude this person from the planned roster?",
+        confirmLabel: "Exclude",
+        danger: true
+      });
+      if (!accepted) return;
 
-      removeDropzone.appendChild(draggedUser);
+      removeDropzone.appendChild(user);
       updateLaneCounts();
     });
   }
@@ -1159,9 +1245,18 @@ if (guidelinesEditToggle && guidelinesEditor) {
     document.execCommand("hiliteColor", false, event.target.value);
   });
 
-  guidelinesEditor.querySelector("[data-guidelines-link]")?.addEventListener("click", () => {
-    const url = window.prompt("Link URL");
-    if (url) document.execCommand("createLink", false, url);
+  guidelinesEditor.querySelector("[data-guidelines-link]")?.addEventListener("click", async () => {
+    const selection = window.getSelection();
+    const range = selection.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
+    const url = await openSitePopup({ title: "Add link", inputLabel: "Link URL", confirmLabel: "Add link" });
+    if (!url) return;
+
+    guidelinesEditor.querySelector("[contenteditable]")?.focus();
+    if (range) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    document.execCommand("createLink", false, url);
   });
 
   guidelinesEditor.addEventListener("submit", () => {

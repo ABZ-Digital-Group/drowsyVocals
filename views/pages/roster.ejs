@@ -19,7 +19,7 @@
                     <div class="roster-title-actions">
                         <button class="action-button action-button-primary" type="button" id="openAddUserPopup">Add User</button>
                         <button class="action-button action-button-primary" type="button" id="openAddHostPopup">Add Host</button>
-                        <form action="/reset-attendance" method="POST" onsubmit="return confirm('<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset attendance for this week?' : 'Submit a request to reset attendance for this week?'; %>');">
+                        <form action="/reset-attendance" method="POST" data-confirm="<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset attendance for this week?' : 'Submit a request to reset attendance for this week?' %>" data-confirm-title="Reset attendance" data-confirm-label="<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset' : 'Submit request' %>" data-confirm-danger>
                             <input type="hidden" name="week" value="<%= currentWeek %>">
                             <button class="action-button action-button-primary" type="submit"><%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset' : 'Request Reset' %></button>
                         </form>
@@ -306,7 +306,7 @@
                             <td><%= host.notes %></td>
                             <% if (canManageHosts) { %>
                             <td>
-                                <form action="/remove-host" method="POST" onsubmit="return confirm('Remove this host?');" style="margin: 0;">
+                                <form action="/remove-host" method="POST" data-confirm="Remove this host?" data-confirm-title="Remove host" data-confirm-label="Remove" data-confirm-danger style="margin: 0;">
                                     <input type="hidden" name="hostId" value="<%= host._id %>">
                                     <button class="action-button action-button-danger host-remove-button" type="submit">
                                         <span class="material-symbols-outlined" aria-hidden="true">delete</span>
@@ -637,7 +637,7 @@
                 <div class="action-popup-body action-popup-extra">
                     <h3>Existing strikes</h3>
                     <ul id="manageStrikesList"></ul>
-                    <form action="/toggle-suspension" method="POST" id="suspensionForm" onsubmit="return confirm('Change this account suspension status?');">
+                    <form action="/toggle-suspension" method="POST" id="suspensionForm" data-confirm="Change this account suspension status?" data-confirm-title="Account suspension" data-confirm-label="Change status" data-confirm-danger>
                         <input type="hidden" id="suspensionDiscordId" name="discordId" required>
                         <button type="submit" id="suspensionButton" class="settings-btn settings-btn-danger settings-btn-sm">Suspend Account</button>
                     </form>
@@ -826,16 +826,16 @@
                 document.getElementById('deleteUserPopup').showModal();
             }
 
-            function removeStrike(discordId, strikeId) {
-                if(confirm('Remove this strike?')) {
+            async function removeStrike(discordId, strikeId) {
+                if (await openSitePopup({ title: 'Remove strike', message: 'Remove this strike?', confirmLabel: 'Remove', danger: true })) {
                     document.getElementById('removeStrikeDiscordId').value = discordId;
                     document.getElementById('removeStrikeId').value = strikeId;
                     document.getElementById('removeStrikeForm').submit();
                 }
             }
 
-            function removeCustomBadge(discordId, badgeId) {
-                if(confirm('Remove this special badge from user?')) {
+            async function removeCustomBadge(discordId, badgeId) {
+                if (await openSitePopup({ title: 'Remove badge', message: 'Remove this special badge from user?', confirmLabel: 'Remove', danger: true })) {
                     document.getElementById('removeBadgeDiscordId').value = discordId;
                     document.getElementById('removeBadgeId').value = badgeId;
                     document.getElementById('removeBadgeForm').submit();

@@ -63,7 +63,7 @@
                                     <span class="fullscreen-button-label">Stream fullscreen</span>
                                 </button>
                                 <% if (canManageBrackets) { %>
-                                <form action="/brackets/<%= selectedBracket._id %>/delete" method="POST" onsubmit="return confirm('Delete this bracket?')">
+                                <form action="/brackets/<%= selectedBracket._id %>/delete" method="POST" data-confirm="Are you sure you want to delete this bracket?" data-confirm-title="Delete bracket" data-confirm-subtitle="<%= selectedBracket.title %>" data-confirm-label="Delete" data-confirm-danger>
                                     <button class="settings-btn settings-btn-danger settings-btn-sm" type="submit">Delete</button>
                                 </form>
                                 <% } %>

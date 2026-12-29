@@ -74,7 +74,7 @@
                         </div>
 
                         <% if (canManageBingo) { %>
-                        <form action="/bingo/reset" method="POST" onsubmit="return confirm('<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? '⚠️ Are you sure you want to reset all Bingo milestones and totals for the new week?' : 'Submit a request to reset all Bingo milestones and totals?'; %>');" style="margin: 0;">
+                        <form action="/bingo/reset" method="POST" data-confirm="<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Are you sure you want to reset all Bingo milestones and totals for the new week?' : 'Submit a request to reset all Bingo milestones and totals?' %>" data-confirm-title="Reset bingo" data-confirm-label="<%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset' : 'Submit request' %>" data-confirm-danger style="margin: 0;">
                             <button type="submit" class="settings-btn settings-btn-danger">
                                 <span class="material-symbols-outlined">restart_alt</span>
                                 <span><%= userIsDeveloper || userType === 'Mr. Sandman' || userType === 'Realm God' ? 'Reset Weekly Board' : 'Request Board Reset' %></span>
@@ -105,7 +105,7 @@
                         </summary>
                         <div class="bingo-template-content">
                             <div class="bingo-template-activation">
-                                <form action="/bingo/templates/activate" method="POST" onsubmit="return confirm('Switching bingo templates will reset all weekly bingo progress and totals. Continue?');">
+                                <form action="/bingo/templates/activate" method="POST" data-confirm="Switching bingo templates will reset all weekly bingo progress and totals. Continue?" data-confirm-title="Switch template" data-confirm-label="Switch" data-confirm-danger>
                                     <select name="templateId" class="bingo-template-input" aria-label="Select active bingo template">
                                         <% bingoTemplates.forEach(function(template) { %>
                                         <option value="<%= template.id %>" <%= template.id === activeBingoTemplateId ? 'selected' : '' %>><%= template.name %> (<%= template.goals.length %> goals)</option>
@@ -131,7 +131,7 @@
                                     <a href="/bingo" class="settings-btn settings-btn-secondary">Return to Active Card</a>
                                     <% } %>
                                 </form>
-                                <form action="/bingo/templates/delete" method="POST" onsubmit="return confirm('Delete this Bingo template and its uploaded images? This cannot be undone.');">
+                                <form action="/bingo/templates/delete" method="POST" data-confirm="Delete this Bingo template and its uploaded images? This cannot be undone." data-confirm-title="Delete template" data-confirm-label="Delete" data-confirm-danger>
                                     <label for="deleteBingoTemplate">Template to delete</label>
                                     <select name="templateId" class="bingo-template-input" aria-label="Select Bingo template to delete">
                                         <% bingoTemplates.forEach(function(template) { %>
@@ -196,7 +196,7 @@
                             </div>
                         </div>
                         <div>
-                            <button type="submit" class="settings-btn settings-btn-secondary" onclick="return confirm('<%= isBingoTemplatePreview ? 'Update this preview template? The active card will remain unchanged.' : 'Update the active template with these new goals?' %>');">
+                            <button type="submit" class="settings-btn settings-btn-secondary" data-confirm="<%= isBingoTemplatePreview ? 'Update this preview template? The active card will remain unchanged.' : 'Update the active template with these new goals?' %>" data-confirm-title="Update template" data-confirm-label="Update">
                                 <span class="material-symbols-outlined">edit</span>
                                 <span><%= isBingoTemplatePreview ? 'Save Preview Template Changes' : 'Save Active Template Changes' %></span>
                             </button>

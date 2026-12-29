@@ -57,7 +57,7 @@
 								<strong><%= entry.submittedBy %></strong>
 								<small><%= formatDay(entry.submittedAt) %></small>
 							</div>
-							<form action="/feedback/<%= entry._id %>/delete" method="POST" onsubmit="return confirm('Delete this feedback response?');">
+							<form action="/feedback/<%= entry._id %>/delete" method="POST" data-confirm="Are you sure you want to delete this feedback response?" data-confirm-title="Delete feedback" data-confirm-label="Delete" data-confirm-danger>
 								<button class="feedback-delete-button" type="submit" aria-label="Delete feedback from <%= entry.submittedBy %>">Delete</button>
 							</form>
 						</div>
@@ -94,7 +94,7 @@
 								<strong><%= entry.submittedBy %></strong>
 								<small><%= formatDay(entry.submittedAt) %></small>
 							</div>
-							<form action="/event-feedback/<%= entry._id %>/delete" method="POST" onsubmit="return confirm('Delete this event feedback response?');">
+							<form action="/event-feedback/<%= entry._id %>/delete" method="POST" data-confirm="Are you sure you want to delete this event feedback response?" data-confirm-title="Delete feedback" data-confirm-label="Delete" data-confirm-danger>
 								<button class="feedback-delete-button" type="submit" aria-label="Delete event feedback from <%= entry.submittedBy %>">Delete</button>
 							</form>
 						</div>

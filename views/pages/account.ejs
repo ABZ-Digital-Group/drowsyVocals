@@ -10,12 +10,15 @@
         </header>
         <% if (user.mustResetPassword) { %>
         <div class="password-reset-modal" role="dialog" aria-modal="true" aria-labelledby="passwordResetModalTitle">
-            <div class="password-reset-modal-card">
-                <span class="material-symbols-outlined password-reset-modal-icon" aria-hidden="true">lock_reset</span>
-                <h2 id="passwordResetModalTitle">Password change required</h2>
-                <p>An administrator requires you to change your password before you can continue using the site.</p>
-                <p class="password-reset-modal-note">This message will remain until your password has been changed.</p>
-                <form class="account-form" action="/change-password" method="POST">
+            <div class="password-reset-modal-card action-popup">
+                <header class="action-popup-header">
+                    <div>
+                        <h2 id="passwordResetModalTitle">Password change required</h2>
+                        <p>This will stay until your password has been changed.</p>
+                    </div>
+                </header>
+                <form class="account-form action-popup-body" action="/change-password" method="POST">
+                    <p>An administrator requires you to change your password before you can continue using the site.</p>
                     <div class="settings-form-group">
                         <label for="requiredCurrentPassword">Current Password (optional for this reset)</label>
                         <input type="password" id="requiredCurrentPassword" name="currentPassword" class="settings-input" autocomplete="current-password">
@@ -28,10 +31,9 @@
                         <label for="requiredConfirmPassword">Confirm New Password</label>
                         <input type="password" id="requiredConfirmPassword" name="confirmPassword" class="settings-input" minlength="8" required autocomplete="new-password">
                     </div>
-                    <button type="submit" class="account-btn account-btn-primary">
-                        <span class="material-symbols-outlined">key</span>
-                        <span>Change Password</span>
-                    </button>
+                    <div class="action-popup-footer">
+                        <button type="submit" class="action-popup-primary">Change Password</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -511,21 +513,28 @@
                                     <span>Update Background</span>
                                 </button>
                             </form>
-                            <dialog id="backgroundCropDialog" class="dialog-wide account-crop-dialog">
-                                <h3>Crop Profile Background</h3>
-                                <p class="account-crop-help">Adjust the framing before uploading your background.</p>
-                                <canvas id="backgroundCropCanvas" class="account-crop-canvas" width="1200" height="480"></canvas>
-                                <div class="account-crop-controls">
-                                    <label for="backgroundCropZoom">Zoom</label>
-                                    <input id="backgroundCropZoom" type="range" min="1" max="3" step="0.01" value="1">
-                                    <label for="backgroundCropX">Horizontal position</label>
-                                    <input id="backgroundCropX" type="range" min="-100" max="100" step="1" value="0">
-                                    <label for="backgroundCropY">Vertical position</label>
-                                    <input id="backgroundCropY" type="range" min="-100" max="100" step="1" value="0">
-                                </div>
-                                <div class="dialog-buttons">
-                                    <button type="button" id="cancelBackgroundCrop">Cancel</button>
-                                    <button type="button" id="applyBackgroundCrop">Use This Crop</button>
+                            <dialog id="backgroundCropDialog" class="action-popup action-popup-wide account-crop-dialog">
+                                <header class="action-popup-header">
+                                    <div>
+                                        <h2>Crop profile background</h2>
+                                        <p>Adjust the framing before uploading your background.</p>
+                                    </div>
+                                    <button type="button" class="action-popup-close" onclick="document.getElementById('cancelBackgroundCrop').click()" aria-label="Close">&times;</button>
+                                </header>
+                                <div class="action-popup-body">
+                                    <canvas id="backgroundCropCanvas" class="account-crop-canvas" width="1200" height="480"></canvas>
+                                    <div class="account-crop-controls">
+                                        <label for="backgroundCropZoom">Zoom</label>
+                                        <input id="backgroundCropZoom" type="range" min="1" max="3" step="0.01" value="1">
+                                        <label for="backgroundCropX">Horizontal position</label>
+                                        <input id="backgroundCropX" type="range" min="-100" max="100" step="1" value="0">
+                                        <label for="backgroundCropY">Vertical position</label>
+                                        <input id="backgroundCropY" type="range" min="-100" max="100" step="1" value="0">
+                                    </div>
+                                    <div class="action-popup-footer">
+                                        <button type="button" id="cancelBackgroundCrop">Cancel</button>
+                                        <button type="button" id="applyBackgroundCrop" class="action-popup-primary">Use This Crop</button>
+                                    </div>
                                 </div>
                             </dialog>
                         </div>

@@ -94,7 +94,7 @@
                             <p class="settings-card-desc">Select staff accounts that must change their password at their next sign-in. No passwords are displayed or generated here.</p>
                         </div>
                     </div>
-                    <form id="passwordResetForm" action="/force-password-reset-bulk" method="POST" onsubmit="return confirm('Require the selected users to change their password on their next sign-in?');">
+                    <form id="passwordResetForm" action="/force-password-reset-bulk" method="POST" data-confirm="Require the selected users to change their password on their next sign-in?" data-confirm-title="Force password reset" data-confirm-label="Require reset">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
                             <label class="checkbox-label" for="selectAllPasswordResets">
                                 <input type="checkbox" id="selectAllPasswordResets">
@@ -146,7 +146,7 @@
                                 <div style="color: var(--dusty-blue-purple); font-size: 0.9em;">Requested by <%= requesterName %></div>
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <form action="/settings/reset-requests/<%= request._id %>/approve" method="POST" style="margin: 0;" onsubmit="return confirm('Approve this reset request?');">
+                                <form action="/settings/reset-requests/<%= request._id %>/approve" method="POST" style="margin: 0;" data-confirm="Approve this reset request?" data-confirm-title="Approve request" data-confirm-label="Approve">
                                     <button type="submit" class="settings-btn settings-btn-secondary">Approve</button>
                                 </form>
                                 <form action="/settings/reset-requests/<%= request._id %>/reject" method="POST" style="margin: 0;">
@@ -239,7 +239,7 @@
                                     <p class="settings-card-desc">Quickly swap the weekly bingo card template. Switching templates will reset current weekly bingo progress and totals.</p>
                                 </div>
                             </div>
-                            <form action="/bingo/templates/activate" method="POST" onsubmit="return confirm('Switching templates will reset all weekly bingo progress and totals. Continue?');" style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                            <form action="/bingo/templates/activate" method="POST" data-confirm="Switching templates will reset all weekly bingo progress and totals. Continue?" data-confirm-title="Switch template" data-confirm-label="Switch" data-confirm-danger style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
                                 <input type="hidden" name="returnTo" value="/settings#bingo-templates">
                                 <div class="settings-form-group" style="margin-bottom: 0; min-width: 280px; flex: 1;">
                                     <label for="activeTemplateSelect">Active Template</label>
@@ -276,7 +276,7 @@
                                     return `${goal.target || ''} | ${goal.challenge || ('Complete: ' + (goal.target || ''))}`;
                                 }).join('\n');
                             %>
-                            <form action="/bingo/templates/update" method="POST" style="display: flex; flex-direction: column; gap: 16px;" onsubmit="return confirm('Update the active bingo template with these changes?');">
+                            <form action="/bingo/templates/update" method="POST" style="display: flex; flex-direction: column; gap: 16px;" data-confirm="Update the active bingo template with these changes?" data-confirm-title="Update template" data-confirm-label="Update">
                                 <input type="hidden" name="returnTo" value="/settings#bingo-templates">
                                 <input type="hidden" name="templateId" value="<%= activeBingoTemplateId %>">
                                 <div class="settings-form-group" style="margin-bottom: 0; max-width: 460px;">
@@ -375,7 +375,7 @@
                                         <% }); %>
                                     </ol>
                                     <% if (template.id !== activeBingoTemplateId) { %>
-                                    <form action="/bingo/templates/activate" method="POST" style="margin: 0;" onsubmit="return confirm('Activate <%= template.name %> and reset weekly bingo progress?');">
+                                    <form action="/bingo/templates/activate" method="POST" style="margin: 0;" data-confirm="Activate this template and reset weekly bingo progress?" data-confirm-title="Activate template" data-confirm-subtitle="<%= template.name %>" data-confirm-label="Activate" data-confirm-danger>
                                         <input type="hidden" name="returnTo" value="/settings#bingo-templates">
                                         <input type="hidden" name="templateId" value="<%= template.id %>">
                                         <button type="submit" class="settings-btn settings-btn-secondary settings-btn-sm" style="width: 100%;">
@@ -755,7 +755,7 @@ function testSendLatest() {
                                                 <span class="settings-dev-id"><%= developer.login.discordId %></span>
                                             </div>
                                         </div>
-                                        <form action="/settings/developer-access" method="POST" onsubmit="return confirm('Revoke developer access for this user?');" style="margin:0;">
+                                        <form action="/settings/developer-access" method="POST" data-confirm="Revoke developer access for this user?" data-confirm-title="Revoke access" data-confirm-label="Revoke" data-confirm-danger style="margin:0;">
                                             <input type="hidden" name="discordId" value="<%= developer.login.discordId %>">
                                             <input type="hidden" name="isDeveloper" value="false">
                                             <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm" title="Revoke Developer Access">
@@ -840,7 +840,7 @@ function testSendLatest() {
                                                         </button>
                                                     </form>
 
-                                                    <form action="/settings/delete-option" method="POST" onsubmit="return confirm('Are you sure you want to delete the <%= rank.name %> rank?');" style="margin: 0;">
+                                                    <form action="/settings/delete-option" method="POST" data-confirm="Are you sure you want to delete this rank?" data-confirm-title="Delete rank" data-confirm-subtitle="<%= rank.name %>" data-confirm-label="Delete" data-confirm-danger style="margin: 0;">
                                                         <input type="hidden" name="category" value="ranks">
                                                         <input type="hidden" name="name" value="<%= rank.name %>">
                                                         <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm" title="Delete Rank">
@@ -993,7 +993,7 @@ function testSendLatest() {
                                             </button>
                                         </form>
 
-                                        <form action="/settings/delete-option" method="POST" onsubmit="return confirm('Delete house <%= house.name %>?');" style="margin:0;">
+                                        <form action="/settings/delete-option" method="POST" data-confirm="Are you sure you want to delete this house?" data-confirm-title="Delete house" data-confirm-subtitle="<%= house.name %>" data-confirm-label="Delete" data-confirm-danger style="margin:0;">
                                             <input type="hidden" name="category" value="houses">
                                             <input type="hidden" name="name" value="<%= house.name %>">
                                             <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm" title="Delete House">
@@ -1057,7 +1057,7 @@ function testSendLatest() {
                                             </button>
                                         </form>
 
-                                        <form action="/settings/delete-option" method="POST" onsubmit="return confirm('Delete shift <%= shift.name %>?');" style="margin:0;">
+                                        <form action="/settings/delete-option" method="POST" data-confirm="Are you sure you want to delete this shift?" data-confirm-title="Delete shift" data-confirm-subtitle="<%= shift.name %>" data-confirm-label="Delete" data-confirm-danger style="margin:0;">
                                             <input type="hidden" name="category" value="shifts">
                                             <input type="hidden" name="name" value="<%= shift.name %>">
                                             <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm" title="Delete Shift">
@@ -1121,7 +1121,7 @@ function testSendLatest() {
                                             </button>
                                         </form>
 
-                                        <form action="/settings/delete-option" method="POST" onsubmit="return confirm('Delete activity <%= activity.name %>?');" style="margin:0;">
+                                        <form action="/settings/delete-option" method="POST" data-confirm="Are you sure you want to delete this activity?" data-confirm-title="Delete activity" data-confirm-subtitle="<%= activity.name %>" data-confirm-label="Delete" data-confirm-danger style="margin:0;">
                                             <input type="hidden" name="category" value="activities">
                                             <input type="hidden" name="name" value="<%= activity.name %>">
                                             <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm" title="Delete Activity">

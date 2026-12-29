@@ -87,7 +87,7 @@
                                         <button type="submit" class="settings-btn <%= task.completed ? 'settings-btn-secondary' : 'settings-btn-primary' %> settings-btn-sm"><%= task.completed ? 'Reopen task' : 'Mark complete' %></button>
                                     </form>
                                     <% if (isManager) { %>
-                                    <form action="/events/<%= event.id || event._id %>/toolkit/tasks/<%= task.id %>/delete" method="POST" onsubmit="return confirm('Remove this preparation task?');">
+                                    <form action="/events/<%= event.id || event._id %>/toolkit/tasks/<%= task.id %>/delete" method="POST" data-confirm="Are you sure you want to remove this preparation task?" data-confirm-title="Remove task" data-confirm-label="Remove" data-confirm-danger>
                                         <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm">Remove</button>
                                     </form>
                                     <% } %>
@@ -157,7 +157,7 @@
                             <% templates.forEach(function(template) { %>
                             <div class="event-toolkit-template-item">
                                 <span><strong><%= template.name %></strong><small><%= template.tasks.length %> tasks</small></span>
-                                <form action="/events/<%= event.id || event._id %>/toolkit/templates/<%= template.id %>/delete" method="POST" onsubmit="return confirm('Delete this checklist template?');">
+                                <form action="/events/<%= event.id || event._id %>/toolkit/templates/<%= template.id %>/delete" method="POST" data-confirm="Are you sure you want to delete this checklist template?" data-confirm-title="Delete template" data-confirm-label="Delete" data-confirm-danger>
                                     <button type="submit" class="settings-btn settings-btn-danger settings-btn-sm">Delete</button>
                                 </form>
                             </div>

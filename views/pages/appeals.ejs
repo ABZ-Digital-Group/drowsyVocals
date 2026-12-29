@@ -102,11 +102,11 @@
                             </div>
 
                             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                <button type="submit" name="decision" value="Approved" class="settings-btn settings-btn-primary" onclick="return confirm('Accept this appeal and remove the strike from <%= appeal.applicantName %>?');">
+                                <button type="submit" name="decision" value="Approved" class="settings-btn settings-btn-primary" data-confirm="Accept this appeal and remove the strike?" data-confirm-title="Accept appeal" data-confirm-subtitle="<%= appeal.applicantName %>" data-confirm-label="Accept">
                                     <span class="material-symbols-outlined">check_circle</span>
                                     <span>Accept Appeal & Remove Strike</span>
                                 </button>
-                                <button type="submit" name="decision" value="Denied" class="settings-btn settings-btn-danger" onclick="return confirm('Reject this appeal and uphold the strike?');">
+                                <button type="submit" name="decision" value="Denied" class="settings-btn settings-btn-danger" data-confirm="Reject this appeal and uphold the strike?" data-confirm-title="Reject appeal" data-confirm-subtitle="<%= appeal.applicantName %>" data-confirm-label="Reject" data-confirm-danger>
                                     <span class="material-symbols-outlined">cancel</span>
                                     <span>Reject Appeal & Uphold Strike</span>
                                 </button>

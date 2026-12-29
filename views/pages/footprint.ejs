@@ -311,7 +311,7 @@
                 async function runScan() {
                     const handle = customUsername.value.trim();
                     if (!handle) {
-                        alert('Please select a staff member or enter a username to scan.');
+                        openSitePopup({ title: 'Nothing to scan', message: 'Please select a staff member or enter a username to scan.', confirmLabel: 'OK', cancelLabel: '' });
                         return;
                     }
 
@@ -324,14 +324,14 @@
                         const data = await res.json();
 
                         if (!res.ok) {
-                            alert(data.error || 'Failed to complete investigation scan.');
+                            openSitePopup({ title: 'Scan failed', message: data.error || 'Failed to complete investigation scan.', confirmLabel: 'OK', cancelLabel: '' });
                             return;
                         }
 
                         renderResults(data);
                     } catch (err) {
                         console.error('Scan error:', err);
-                        alert('An error occurred while connecting to the investigation server.');
+                        openSitePopup({ title: 'Scan failed', message: 'An error occurred while connecting to the investigation server.', confirmLabel: 'OK', cancelLabel: '' });
                     } finally {
                         scanBtn.disabled = false;
                         loadingOverlay.style.display = 'none';
