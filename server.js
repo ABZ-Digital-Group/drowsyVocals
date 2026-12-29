@@ -650,7 +650,8 @@ const CHANGELOG_ENTRIES = [
         title: 'Tidier roster actions',
         changes: [
             'The Actions menu is a cleaner list, with Delete set apart, and it is no longer cut off on lower rows.',
-            'Strikes, Edit, Promote, Demote and Delete have matching pop-ups that show who you are changing.'
+            'Strikes, Edit, Promote, Demote and Delete have matching pop-ups that show who you are changing.',
+            'Add User and Add Host use the same layout, with related fields grouped together.'
         ]
     },
     {

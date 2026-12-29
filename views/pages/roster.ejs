@@ -321,44 +321,65 @@
                 </table>
             </section>
 
-            <dialog id="addHostPopup">
-                <form action="/add-host" method="POST">
-                    <p>Hosts are stored on the roster only and do not receive a login account.</p>
-                    <label for="hostDisplayName">Display Name:</label>
-                    <input type="text" id="hostDisplayName" name="displayName" required>
-                    <br>
-                    <label for="hostDiscordUser">Discord User:</label>
-                    <input type="text" id="hostDiscordUser" name="discordUser">
-                    <br>
-                    <label for="hostDiscordId">Discord ID:</label>
-                    <input type="text" id="hostDiscordId" name="discordId">
-                    <br>
-                    <label for="hostHireDate">Hire Date:</label>
-                    <input type="date" id="hostHireDate" name="hireDate">
-                    <br>
-                    <% if (!housePointsArchived) { %>
-                    <label for="hostHouse"><b>House</b></label>
-                    <select name="house" id="hostHouse">
-                        <option value=""></option>
-                        <% settings.houses.forEach(function(house) { %>
-                        <option value="<%= house.name %>"><%= house.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-                    <% } %>
-                    <label for="hostShift"><b>Shift</b></label>
-                    <select name="shift" id="hostShift">
-                        <option value=""></option>
-                        <% settings.shifts.forEach(function(shift) { %>
-                        <option value="<%= shift.name %>"><%= shift.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-                    <label for="hostNotes">Notes:</label>
-                    <input type="text" id="hostNotes" name="notes">
-                    <div class="dialog-buttons">
-                        <button type="submit">Add Host</button>
+            <dialog id="addHostPopup" class="action-popup action-popup-wide">
+                <header class="action-popup-header">
+                    <div>
+                        <h2>Add host</h2>
+                        <p>Hosts are stored on the roster only and do not receive a login account.</p>
+                    </div>
+                    <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+                </header>
+                <form action="/add-host" method="POST" class="action-popup-body" autocomplete="off">
+                    <h3>Profile</h3>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="hostDisplayName">Display name</label>
+                            <input type="text" id="hostDisplayName" name="displayName" required autofocus autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                        </div>
+                        <div>
+                            <label for="hostDiscordUser">Discord user (optional)</label>
+                            <input type="text" id="hostDiscordUser" name="discordUser" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                        </div>
+                        <div>
+                            <label for="hostDiscordId">Discord ID (optional)</label>
+                            <input type="text" id="hostDiscordId" name="discordId" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                        </div>
+                        <div>
+                            <label for="hostHireDate">Hire date</label>
+                            <input type="date" id="hostHireDate" name="hireDate" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <h3>Placement</h3>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="hostShift">Shift</label>
+                            <select name="shift" id="hostShift">
+                                <option value=""></option>
+                                <% settings.shifts.forEach(function(shift) { %>
+                                <option value="<%= shift.name %>"><%= shift.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <% if (!housePointsArchived) { %>
+                        <div>
+                            <label for="hostHouse">House</label>
+                            <select name="house" id="hostHouse">
+                                <option value=""></option>
+                                <% settings.houses.forEach(function(house) { %>
+                                <option value="<%= house.name %>"><%= house.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <% } %>
+                    </div>
+
+                    <label for="hostNotes">Notes</label>
+                    <input type="text" id="hostNotes" name="notes" autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+
+                    <div class="action-popup-footer">
                         <button type="button" id="closeAddHostPopup">Cancel</button>
+                        <button type="submit">Add host</button>
                     </div>
                 </form>
             </dialog>
@@ -374,57 +395,83 @@
                 })();
             </script>
 
-            <dialog id="addUserPopup">
-                <form action="/add-user" method="POST">
-                    <label for="discordId">Discord ID:</label>
-                    <input type="text" id="discordId" name="discordId" required>
-                    <br>
-                    <label for="displayName">Display Name:</label>
-                    <input type="text" id="displayName" name="displayName" required>
-                    <br>
-                    <label for="discordUser">Discord User:</label>
-                    <input type="text" id="discordUser" name="discordUser" required>
-                    <br>
-                    <label for="accountType"><b>Account Type</b></label>
-                    <select name="accountType" id="accountType">
-                        <% settings.ranks.forEach(function(rank) { %>
-                        <option value="<%= rank.name %>"><%= rank.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-                    <label for="hireDate">Hire Date:</label>
-                    <input type="date" id="hireDate" name="hireDate" required>
-                    <br>
-                    <label for="password">Password:</label>
-                    <input type="password" id="password" name="password" required>
-                    <hr>
-                    <% if (!housePointsArchived) { %>
-                    <label for="house"><b>House</b></label>
-                    <select name="house" id="house">
-                        <% settings.houses.forEach(function(house) { %>
-                        <option value="<%= house.name %>"><%= house.name %></option>
-                        <% }); %>
-                    </select>
-                    <br>
-                    <% } %>
-                    <label for="shift"><b>Shift</b></label>
-                    <select name="shift" id="shift">
-                        <% settings.shifts.forEach(function(shift) { %>
-                        <option value="<%= shift.name %>"><%= shift.name %></option>
-                        <% }); %>
-                    </select>
-                    <hr>
-                    <label class="checkbox-label" for="onboardingComplete">
-                        <input type="checkbox" id="onboardingComplete" name="onboardingComplete">
-                        Onboarding Complete
-                    </label>
-                    <label class="checkbox-label" for="hostTrainingComplete">
-                        <input type="checkbox" id="hostTrainingComplete" name="hostTrainingComplete">
-                        Host Training Complete
-                    </label>
-                    <div class="dialog-buttons">
-                        <button type="submit">Add User</button>
+            <dialog id="addUserPopup" class="action-popup action-popup-wide">
+                <header class="action-popup-header">
+                    <div>
+                        <h2>Add staff member</h2>
+                        <p>Creates a roster entry with a login account.</p>
+                    </div>
+                    <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+                </header>
+                <form action="/add-user" method="POST" class="action-popup-body" autocomplete="off">
+                    <h3>Profile</h3>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="displayName">Display name</label>
+                            <input type="text" id="displayName" name="displayName" required autofocus autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                        </div>
+                        <div>
+                            <label for="discordUser">Discord user</label>
+                            <input type="text" id="discordUser" name="discordUser" required autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                        </div>
+                        <div>
+                            <label for="discordId">Discord ID</label>
+                            <input type="text" id="discordId" name="discordId" required autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                        </div>
+                        <div>
+                            <label for="accountType">Rank</label>
+                            <select name="accountType" id="accountType">
+                                <% settings.ranks.forEach(function(rank) { %>
+                                <option value="<%= rank.name %>"><%= rank.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                    </div>
+
+                    <h3>Placement</h3>
+                    <div class="action-popup-grid">
+                        <div>
+                            <label for="hireDate">Hire date</label>
+                            <input type="date" id="hireDate" name="hireDate" required autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="shift">Shift</label>
+                            <select name="shift" id="shift">
+                                <% settings.shifts.forEach(function(shift) { %>
+                                <option value="<%= shift.name %>"><%= shift.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <% if (!housePointsArchived) { %>
+                        <div>
+                            <label for="house">House</label>
+                            <select name="house" id="house">
+                                <% settings.houses.forEach(function(house) { %>
+                                <option value="<%= house.name %>"><%= house.name %></option>
+                                <% }); %>
+                            </select>
+                        </div>
+                        <% } %>
+                    </div>
+
+                    <h3>Sign-in and training</h3>
+                    <label for="password">Password</label>
+                    <!-- Browsers ignore "off" on password fields; "new-password" stops saved logins filling it. -->
+                    <input type="password" id="password" name="password" required autocomplete="new-password" data-lpignore="true" data-1p-ignore data-bwignore>
+                    <div class="action-popup-checks">
+                        <label class="checkbox-label" for="onboardingComplete">
+                            <input type="checkbox" id="onboardingComplete" name="onboardingComplete">
+                            Onboarding complete
+                        </label>
+                        <label class="checkbox-label" for="hostTrainingComplete">
+                            <input type="checkbox" id="hostTrainingComplete" name="hostTrainingComplete">
+                            Host training complete
+                        </label>
+                    </div>
+
+                    <div class="action-popup-footer">
                         <button type="button" id="closeAddUserPopup">Cancel</button>
+                        <button type="submit">Add staff member</button>
                     </div>
                 </form>
             </dialog>
