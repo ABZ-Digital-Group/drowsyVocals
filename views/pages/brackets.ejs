@@ -7,16 +7,29 @@
     <body>
         <header><%- include('../partials/nav') %></header>
         <main>
-            <section class="settings-page brackets-page">
-                <div class="settings-header">
-                    <div class="settings-header-top">
+            <%
+                const formatNames = { single: 'Single elimination', double: 'Double elimination', round_robin: 'Round robin', groups: 'Groups / pools' };
+                const linkedCount = brackets.filter((bracket) => bracket.eventId).length;
+            %>
+            <div class="report-page brackets-page">
+                <div class="roster-header">
+                    <div class="roster-title-row">
                         <div>
-                            <p class="profile-eyebrow">Competition tools</p>
-                            <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">Event Brackets</h1>
-                            <p class="profile-subtitle">Build a bracket that fits each event, then update results as the competition runs.</p>
+                            <h1>Event Brackets</h1>
+                            <p class="report-range">Pick a bracket, add the players, then click a name to mark the winner.</p>
                         </div>
-                        <span class="bracket-header-icon material-symbols-outlined" aria-hidden="true">account_tree</span>
+                        <% if (canManageBrackets) { %>
+                        <div class="roster-title-actions">
+                            <button type="button" class="action-button action-button-primary" onclick="document.getElementById('createBracketPopup').showModal()">New bracket</button>
+                        </div>
+                        <% } %>
                     </div>
+                    <p class="roster-counts">
+                        <span><strong><%= brackets.length %></strong> brackets</span>
+                        <span><strong><%= brackets.reduce((total, bracket) => total + (bracket.participants || []).length, 0) %></strong> players</span>
+                        <span><strong><%= linkedCount %></strong> linked to events</span>
+                        <span><strong><%= brackets.length - linkedCount %></strong> not linked</span>
+                    </p>
                 </div>
 
                 <% if (typeof success_msg !== 'undefined' && success_msg && success_msg.length) { %>
@@ -26,79 +39,28 @@
                 <div class="settings-alert is-error"><span><%= error_msg %></span></div>
                 <% } %>
 
-                <div class="brackets-layout">
-                    <aside class="account-card bracket-sidebar">
-                        <div class="account-card-header">
-                            <h2 class="account-card-title"><span class="material-symbols-outlined">trophy</span><span>Event brackets</span></h2>
-                            <span class="account-badge"><%= brackets.length %></span>
-                        </div>
-                        <% if (!brackets.length) { %>
-                        <p class="bracket-empty">No brackets have been created yet.</p>
-                        <% } else { %>
-                        <div class="bracket-list">
-                            <% brackets.forEach(function(bracket) { %>
-                            <a class="bracket-list-item <%= selectedBracket && String(selectedBracket._id) === String(bracket._id) ? 'is-selected' : '' %>" href="/brackets?id=<%= bracket._id %>">
-                                <strong><%= bracket.title %></strong>
-                                <span><%= bracket.eventTitle %></span>
-                                <small><%= bracket.format === 'double' ? 'Double elimination' : 'Single elimination' %> · <%= (bracket.participants || []).length %> players</small>
-                            </a>
-                            <% }); %>
-                        </div>
-                        <% } %>
-                        <% if (canManageBrackets) { %>
-                        <form class="bracket-create-form" action="/brackets/create" method="POST">
-                            <h3>Create a bracket</h3>
-                            <label for="bracketTitle">Bracket name</label>
-                            <input id="bracketTitle" name="title" class="settings-input" placeholder="Friday Night Finals" required>
-                            <label for="bracketEvent">Event</label>
-                            <select id="bracketEvent" name="eventId" class="settings-input">
-                                <option value="">Assign an event later</option>
-                                <% events.forEach(function(event) { %>
-                                <option value="<%= event.id || event._id %>"><%= event.title %></option>
-                                <% }); %>
-                            </select>
-                            <label for="bracketFormat">Format</label>
-                            <select id="bracketFormat" name="format" class="settings-input">
-                                <option value="single">Single elimination</option>
-                                <option value="double">Double elimination</option>
-                                <option value="round_robin">Round robin</option>
-                                <option value="groups">Groups / pools</option>
-                            </select>
-                            <label for="bracketBestOf">Match format</label>
-                            <select id="bracketBestOf" name="bestOf" class="settings-input">
-                                <option value="bo1">Best of 1</option>
-                                <option value="bo3">Best of 3</option>
-                                <option value="bo5">Best of 5</option>
-                                <option value="custom">Custom</option>
-                            </select>
-                            <label for="bracketCapacity">Maximum participants</label>
-                            <select id="bracketCapacity" name="maxParticipants" class="settings-input">
-                                <% [2, 4, 8, 16, 32, 64].forEach(function(size) { %>
-                                <option value="<%= size %>" <%= size === 16 ? 'selected' : '' %>><%= size %> participants</option>
-                                <% }); %>
-                            </select>
-                            <button class="settings-btn settings-btn-primary" type="submit"><span class="material-symbols-outlined">add</span>Create bracket</button>
-                        </form>
-                        <% } %>
-                    </aside>
+                <% if (brackets.length) { %>
+                <div class="report-saved">
+                    <strong>Brackets</strong>
+                    <% brackets.forEach(function(bracket) { %>
+                    <a href="/brackets?id=<%= bracket._id %>" title="<%= bracket.eventTitle %> · <%= formatNames[bracket.format || 'single'] %> · <%= (bracket.participants || []).length %> players"<% if (selectedBracket && String(selectedBracket._id) === String(bracket._id)) { %> aria-current="page"<% } %>><%= bracket.title %></a>
+                    <% }); %>
+                </div>
+                <% } %>
 
-                    <section class="account-card bracket-editor">
+                    <section class="bracket-editor">
                     <% if (!selectedBracket) { %>
-                        <div class="bracket-empty bracket-empty-large">
-                            <span class="material-symbols-outlined">account_tree</span>
-                            <h2>Select or create a bracket</h2>
-                            <p>Brackets are saved independently for each event, so every event can have its own format and participants.</p>
-                        </div>
+                        <p class="bracket-empty">No brackets have been created yet.</p>
                     <% } else { %>
                         <div class="account-card-header bracket-editor-header">
                             <div>
-                                <h2 class="account-card-title"><span class="material-symbols-outlined">emoji_events</span><span><%= selectedBracket.title %></span></h2>
+                                <h2 class="account-card-title"><span class="material-symbols-outlined bracket-title-icon" aria-hidden="true">emoji_events</span><span><%= selectedBracket.title %></span></h2>
                                 <p class="bracket-event-label"><%= selectedBracket.eventTitle %></p>
                             </div>
                             <div class="bracket-header-actions">
                                 <img class="bracket-stream-logo" src="/assets/drowsyNew.png" alt="Drowsy Vocals">
                                 <button type="button" class="settings-btn settings-btn-secondary settings-btn-sm" id="toggleBracketFullscreen">
-                                    <span class="material-symbols-outlined">fullscreen</span><span class="fullscreen-button-label">Stream fullscreen</span>
+                                    <span class="fullscreen-button-label">Stream fullscreen</span>
                                 </button>
                                 <% if (canManageBrackets) { %>
                                 <form action="/brackets/<%= selectedBracket._id %>/delete" method="POST" onsubmit="return confirm('Delete this bracket?')">
@@ -109,7 +71,8 @@
                         </div>
                         <% if (canManageBrackets) { %>
                         <div class="bracket-controls">
-                            <div>
+                            <div class="bracket-fields">
+                              <div>
                                 <label for="bracketEventAssignment">Assigned event</label>
                                 <select id="bracketEventAssignment" class="settings-input">
                                     <option value="">Unassigned - link this bracket later</option>
@@ -117,30 +80,39 @@
                                     <option value="<%= event.id || event._id %>" <%= String(selectedBracket.eventId || '') === String(event.id || event._id) ? 'selected' : '' %>><%= event.title %></option>
                                     <% }); %>
                                 </select>
+                              </div>
+                              <div>
                                 <label for="bracketCapacityAssignment">Maximum participants</label>
                                 <select id="bracketCapacityAssignment" class="settings-input">
                                     <% [2, 4, 8, 16, 32, 64].forEach(function(size) { %>
                                     <option value="<%= size %>" <%= Number(selectedBracket.maxParticipants || 16) === size ? 'selected' : '' %>><%= size %> participants</option>
                                     <% }); %>
                                 </select>
+                              </div>
+                              <div>
                                 <label for="bracketFormatAssignment">Bracket format</label>
                                 <select id="bracketFormatAssignment" class="settings-input">
                                     <% [['single', 'Single elimination'], ['double', 'Double elimination'], ['round_robin', 'Round robin'], ['groups', 'Groups / pools']].forEach(function(option) { %>
                                     <option value="<%= option[0] %>" <%= (selectedBracket.format || 'single') === option[0] ? 'selected' : '' %>><%= option[1] %></option>
                                     <% }); %>
                                 </select>
+                              </div>
+                              <div>
                                 <label for="bracketBestOfAssignment">Match format</label>
                                 <select id="bracketBestOfAssignment" class="settings-input">
                                     <% [['bo1', 'Best of 1'], ['bo3', 'Best of 3'], ['bo5', 'Best of 5'], ['custom', 'Custom']].forEach(function(option) { %>
                                     <option value="<%= option[0] %>" <%= (selectedBracket.bestOf || 'bo1') === option[0] ? 'selected' : '' %>><%= option[1] %></option>
                                     <% }); %>
                                 </select>
+                              </div>
+                              <div class="bracket-notes-field">
                                 <label for="bracketNotes">Event notes</label>
                                 <textarea id="bracketNotes" class="settings-input" rows="2" placeholder="Rules, judging notes, or stream details..."></textarea>
+                              </div>
                             </div>
                             <div class="bracket-control-actions">
-                                <button type="button" class="settings-btn settings-btn-secondary" id="seedBracket"><span class="material-symbols-outlined">shuffle</span>Seed bracket</button>
-                                <button type="button" class="settings-btn settings-btn-primary" id="saveBracket"><span class="material-symbols-outlined">save</span>Save changes</button>
+                                <button type="button" class="settings-btn settings-btn-secondary" id="seedBracket">Shuffle players</button>
+                                <button type="button" class="settings-btn settings-btn-primary" id="saveBracket">Save changes</button>
                             </div>
                             <p class="bracket-save-status" id="bracketSaveStatus" role="status"></p>
                         </div>
@@ -157,7 +129,7 @@
                             <div class="bracket-participants">
                                             <div class="bracket-section-heading"><h3>Participants</h3><span id="participantCount"></span></div>
                                 <div id="participantList"></div>
-                                <% if (canManageBrackets) { %><button type="button" class="settings-btn settings-btn-secondary settings-btn-sm" id="addParticipant"><span class="material-symbols-outlined">person_add</span>Add participant</button><% } %>
+                                <% if (canManageBrackets) { %><button type="button" class="settings-btn settings-btn-secondary settings-btn-sm" id="addParticipant">Add participant</button><% } %>
                             </div>
                             <div class="bracket-board-wrap">
                                 <div class="bracket-section-heading"><h3><%= ({ single: 'Single elimination', double: 'Double elimination', round_robin: 'Round robin', groups: 'Groups / pools' })[selectedBracket.format || 'single'] %></h3><span id="roundCount"></span></div>
@@ -171,9 +143,55 @@
                         </div>
                     <% } %>
                     </section>
-                </div>
-            </section>
+            </div>
         </main>
+
+        <% if (canManageBrackets) { %>
+        <dialog id="createBracketPopup" class="action-popup">
+            <header class="action-popup-header">
+                <div><h2>New bracket</h2></div>
+                <button type="button" class="action-popup-close" onclick="this.closest('dialog').close()" aria-label="Close">&times;</button>
+            </header>
+            <form class="action-popup-body" action="/brackets/create" method="POST">
+                <label for="bracketTitle">Bracket name</label>
+                <input type="text" id="bracketTitle" name="title" placeholder="Friday Night Finals" autocomplete="off" required>
+                <label for="bracketEvent">Event</label>
+                <select id="bracketEvent" name="eventId">
+                    <option value="">Assign an event later</option>
+                    <% events.forEach(function(event) { %>
+                    <option value="<%= event.id || event._id %>"><%= event.title %></option>
+                    <% }); %>
+                </select>
+                <div class="action-popup-grid">
+                    <div>
+                        <label for="bracketFormat">Format</label>
+                        <select id="bracketFormat" name="format">
+                            <% Object.entries(formatNames).forEach(function([value, label]) { %><option value="<%= value %>"><%= label %></option><% }); %>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="bracketBestOf">Match format</label>
+                        <select id="bracketBestOf" name="bestOf">
+                            <option value="bo1">Best of 1</option>
+                            <option value="bo3">Best of 3</option>
+                            <option value="bo5">Best of 5</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                </div>
+                <label for="bracketCapacity">Maximum participants</label>
+                <select id="bracketCapacity" name="maxParticipants">
+                    <% [2, 4, 8, 16, 32, 64].forEach(function(size) { %>
+                    <option value="<%= size %>" <%= size === 16 ? 'selected' : '' %>><%= size %> participants</option>
+                    <% }); %>
+                </select>
+                <div class="action-popup-footer">
+                    <button type="button" onclick="this.closest('dialog').close()">Cancel</button>
+                    <button type="submit">Create bracket</button>
+                </div>
+            </form>
+        </dialog>
+        <% } %>
         <%- include('../partials/footer') %>
         <% if (selectedBracket) { %>
         <script>
@@ -479,7 +497,6 @@
                     const active = document.fullscreenElement === bracketEditor || bracketEditor.classList.contains('is-streaming');
                     document.documentElement.style.overflow = active ? 'hidden' : '';
                     document.body.style.overflow = active ? 'hidden' : '';
-                    fullscreenButton.querySelector('.material-symbols-outlined').textContent = active ? 'fullscreen_exit' : 'fullscreen';
                     fullscreenButton.querySelector('.fullscreen-button-label').textContent = active ? 'Exit fullscreen' : 'Stream fullscreen';
                 }
                 fullscreenButton.addEventListener('click', async () => {

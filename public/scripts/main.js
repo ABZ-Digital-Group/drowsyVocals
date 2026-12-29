@@ -1243,15 +1243,10 @@ const initEventsLocalization = () => {
       const isLive = now.getTime() >= startDate.getTime() && (endDate ? now.getTime() <= endDate.getTime() : diffMs >= -7200000);
 
       if (isLive) {
-        relativeEl.textContent = '🔴 Live Now';
-        relativeEl.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
-        relativeEl.style.color = '#ef4444';
-        relativeEl.style.border = '1px solid rgba(239, 68, 68, 0.5)';
+        relativeEl.textContent = 'Live now';
+        relativeEl.classList.add('is-live');
       } else if (isPast) {
         relativeEl.textContent = 'Concluded';
-        relativeEl.style.backgroundColor = 'rgba(100, 100, 100, 0.2)';
-        relativeEl.style.color = 'var(--dusty-blue-purple)';
-        relativeEl.style.border = '1px solid rgba(100, 100, 100, 0.4)';
       } else {
         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
         const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
@@ -1264,10 +1259,7 @@ const initEventsLocalization = () => {
         } else {
           badgeText = `In ${diffDays} day${diffDays === 1 ? '' : 's'}`;
         }
-        relativeEl.textContent = `⏳ ${badgeText}`;
-        relativeEl.style.backgroundColor = 'rgba(251, 191, 36, 0.15)';
-        relativeEl.style.color = 'var(--moonlight-yellow)';
-        relativeEl.style.border = '1px solid rgba(251, 191, 36, 0.4)';
+        relativeEl.textContent = badgeText;
       }
     }
   });

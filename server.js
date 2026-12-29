@@ -647,6 +647,25 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'New layout for event brackets',
+        changes: [
+            'Brackets are picked from a row of buttons, giving the bracket itself the full page width.',
+            'Creating a bracket now happens in a pop-up.',
+            'Round robin and group brackets are now labelled correctly.'
+        ]
+    },
+    {
+        date: '2026-12-29',
+        title: 'New layout for the events schedule',
+        changes: [
+            'Events are shown as a list with a date box, with past events tucked away underneath.',
+            'Scheduling and editing now happen in pop-ups instead of a form beside the list.',
+            'Pop-up events now show their times in Eastern Time like other events.',
+            'Fixed: editing a pop-up event no longer shifts its start and end times.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'New layout for the feedback page',
         changes: [
             'A smaller send box, with staff and event feedback shown as cards side by side.',
