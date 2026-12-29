@@ -647,6 +647,23 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'New layout for the feedback page',
+        changes: [
+            'A smaller send box, with staff and event feedback shown as cards side by side.',
+            'Management can see how much feedback is new, reviewed or resolved at a glance.'
+        ]
+    },
+    {
+        date: '2026-12-29',
+        title: 'New layout for the weekly report',
+        changes: [
+            'The week\u2019s figures are in one row of boxes, with the details in a grid underneath.',
+            'Dates are easier to read and the saved report you are viewing is highlighted.',
+            'This week now takes you back to the current week.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Tidier roster actions',
         changes: [
             'The Actions menu is a cleaner list, with Delete set apart, and it is no longer cut off on lower rows.',

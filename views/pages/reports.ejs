@@ -9,152 +9,146 @@
             <%- include('../partials/nav') %>
         </header>
         <main>
-            <section class="profile-page">
-                <div class="profile-heading">
-                    <p class="profile-eyebrow">Management</p>
-                    <h1>Weekly Report</h1>
-                    <p class="profile-subtitle">Week of <%= weekStart %> to <%= weekEnd %></p>
+            <%
+                const formatDay = (value) => {
+                    const date = new Date(`${String(value).slice(0, 10)}T00:00:00Z`);
+                    return Number.isNaN(date.getTime())
+                        ? value
+                        : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+                };
+                const houseRanking = Object.entries(houseTotals).sort((a, b) => b[1] - a[1]);
+            %>
+            <div class="report-page">
+                <div class="roster-header">
+                    <div class="roster-title-row">
+                        <div>
+                            <h1>Weekly Report</h1>
+                            <p class="report-range"><%= formatDay(weekStart) %> to <%= formatDay(weekEnd) %></p>
+                        </div>
+                        <form class="roster-title-actions" action="/reports" method="GET">
+                            <button class="action-button action-button-primary" type="submit" name="week" value="<%= previousWeek %>">Previous week</button>
+                            <button class="action-button action-button-primary" type="submit">This week</button>
+                            <button class="action-button action-button-primary" type="submit" name="week" value="<%= nextWeek %>">Next week</button>
+                        </form>
+                    </div>
+
+                    <p class="roster-counts report-counts">
+                        <span><strong><%= totalStaff %></strong> staff</span>
+                        <span><strong><%= attendanceTaken ? `${attendedCount}/${totalStaff}` : '–' %></strong> attended meeting</span>
+                        <span><strong><%= activitySummary.active %></strong> active</span>
+                        <span><strong><%= activitySummary.semiActive %></strong> semi-active</span>
+                        <span><strong><%= activitySummary.inactive %></strong> inactive</span>
+                        <span><strong><%= activitySummary.loa %></strong> on LOA</span>
+                        <span><strong><%= strikesIssuedCount %></strong> strikes issued</span>
+                        <span><strong><%= newHires.length %></strong> new hires</span>
+                    </p>
                 </div>
 
-                <form class="report-week-nav" action="/reports" method="GET">
-                    <button type="submit" name="week" value="<%= previousWeek %>">Previous Week</button>
-                    <button type="submit" name="week" value="<%= weekStart %>">This Week</button>
-                    <button type="submit" name="week" value="<%= nextWeek %>">Next Week</button>
-                </form>
-                <% if (reportHistory.length) { %><div class="report-history"><strong>Saved reports:</strong><% reportHistory.forEach(function(report) { %><a href="/reports?week=<%= report.weekStart %>"><%= report.weekStart %></a><% }); %></div><% } %>
+                <% if (reportHistory.length) { %>
+                <div class="report-saved">
+                    <strong>Saved reports</strong>
+                    <% reportHistory.forEach(function(report) { %>
+                    <a href="/reports?week=<%= report.weekStart %>"<% if (report.weekStart === weekStart) { %> aria-current="page"<% } %>><%= formatDay(report.weekStart) %></a>
+                    <% }); %>
+                </div>
+                <% } %>
 
-                <div class="profile-details">
-                    <div class="profile-detail">
-                        <span>Total Staff</span>
-                        <strong><%= totalStaff %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>Meeting Attendance</span>
-                        <strong><%= attendanceTaken ? `${attendedCount} of ${totalStaff} attended` : 'Not recorded yet' %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>Strikes Issued</span>
-                        <strong><%= strikesIssuedCount %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>Currently on LOA</span>
-                        <strong><%= activitySummary.loa %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>Active Staff</span>
-                        <strong><%= activitySummary.active %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>Semi-Active Staff</span>
-                        <strong><%= activitySummary.semiActive %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>Inactive Staff</span>
-                        <strong><%= activitySummary.inactive %></strong>
-                    </div>
-                    <div class="profile-detail">
-                        <span>New Hires</span>
-                        <strong><%= newHires.length %></strong>
-                    </div>
-
-                    <div class="profile-detail-full">
-                        <span>Absent This Week</span>
+                <div class="report-grid">
+                    <section class="report-box">
+                        <h2>Missed the meeting<% if (attendanceTaken) { %><span><%= absentStaff.length %></span><% } %></h2>
                         <% if (!attendanceTaken) { %>
-                        <strong>Attendance has not been recorded for this week.</strong>
+                        <p>Attendance has not been recorded for this week.</p>
                         <% } else if (absentStaff.length === 0) { %>
-                        <strong>No absences recorded.</strong>
+                        <p>No absences recorded.</p>
                         <% } else { %>
-                        <ul class="settings-list">
+                        <ul>
                             <% absentStaff.forEach(function(name) { %>
                             <li><%= name %></li>
                             <% }); %>
                         </ul>
                         <% } %>
-                        <% if (notMarkedStaff.length > 0) { %>
-                        <small><%= notMarkedStaff.length %> staff member(s) were not marked at all: <%= notMarkedStaff.join(', ') %></small>
+                        <% if (attendanceTaken && notMarkedStaff.length > 0) { %>
+                        <p><small>Not marked (<%= notMarkedStaff.length %>): <%= notMarkedStaff.join(', ') %></small></p>
                         <% } %>
-                    </div>
+                    </section>
 
-                    <div class="profile-detail-full">
-                        <span>Strikes Issued This Week</span>
+                    <section class="report-box">
+                        <h2>Strikes<span><%= strikesThisWeek.length %></span></h2>
                         <% if (strikesThisWeek.length === 0) { %>
-                        <strong>No strikes issued this week.</strong>
+                        <p>No strikes issued this week.</p>
                         <% } else { %>
-                        <ul class="settings-list">
+                        <ul>
                             <% strikesThisWeek.forEach(function(strike) { %>
-                            <li><strong><%= strike.displayName %></strong> — <%= strike.count %> strike(s): <%= strike.reason %></li>
+                            <li><strong><%= strike.displayName %></strong> <span><%= strike.count %> strike(s)</span><small><%= strike.reason %></small></li>
                             <% }); %>
                         </ul>
                         <% } %>
-                    </div>
+                    </section>
 
-                    <div class="profile-detail-full">
-                        <span>LOA Requests Submitted This Week</span>
+                    <section class="report-box">
+                        <h2>House points</h2>
+                        <% if (houseRanking.length === 0) { %>
+                        <p>No house points recorded.</p>
+                        <% } else { %>
+                        <ul>
+                            <% houseRanking.forEach(function([houseName, points]) { %>
+                            <li><strong><%= houseName %></strong> <span><%= points %></span></li>
+                            <% }); %>
+                        </ul>
+                        <% } %>
+                    </section>
+
+                    <section class="report-box">
+                        <h2>Leave requests</h2>
+                        <h3>Submitted</h3>
                         <% if (loaSubmitted.length === 0) { %>
-                        <strong>No LOA requests submitted this week.</strong>
+                        <p>None this week.</p>
                         <% } else { %>
-                        <ul class="settings-list">
+                        <ul>
                             <% loaSubmitted.forEach(function(request) { %>
-                            <li><strong><%= request.displayName %></strong> — <%= request.startDate %> to <%= request.endDate %> (<%= request.status %>)</li>
+                            <li><strong><%= request.displayName %></strong> <span><%= request.status %></span><small><%= formatDay(request.startDate) %> to <%= formatDay(request.endDate) %></small></li>
                             <% }); %>
                         </ul>
                         <% } %>
-                    </div>
-
-                    <div class="profile-detail-full">
-                        <span>LOA Requests Reviewed This Week</span>
+                        <h3>Reviewed</h3>
                         <% if (loaReviewed.length === 0) { %>
-                        <strong>No LOA requests reviewed this week.</strong>
+                        <p>None this week.</p>
                         <% } else { %>
-                        <ul class="settings-list">
+                        <ul>
                             <% loaReviewed.forEach(function(request) { %>
-                            <li><strong><%= request.displayName %></strong> — <%= request.status %> by <%= request.reviewedBy %></li>
+                            <li><strong><%= request.displayName %></strong> <span><%= request.status %></span><small>by <%= request.reviewedBy %></small></li>
                             <% }); %>
                         </ul>
                         <% } %>
-                    </div>
+                    </section>
 
-                    <div class="profile-detail-full">
-                        <span>Promotions This Week</span>
+                    <section class="report-box">
+                        <h2>Promotions<span><%= promotions.length %></span></h2>
                         <% if (promotions.length === 0) { %>
-                        <strong>No promotions this week.</strong>
+                        <p>No promotions this week.</p>
                         <% } else { %>
-                        <ul class="settings-list">
+                        <ul>
                             <% promotions.forEach(function(promotion) { %>
-                            <li><strong><%= promotion.displayName %></strong> — now <%= promotion.accountType %></li>
+                            <li><strong><%= promotion.displayName %></strong> <span><%= promotion.accountType %></span></li>
                             <% }); %>
                         </ul>
                         <% } %>
-                    </div>
+                    </section>
 
-                    <div class="profile-detail-full">
-                        <span>New Hires This Week</span>
+                    <section class="report-box">
+                        <h2>New hires<span><%= newHires.length %></span></h2>
                         <% if (newHires.length === 0) { %>
-                        <strong>No new hires this week.</strong>
+                        <p>No new hires this week.</p>
                         <% } else { %>
-                        <ul class="settings-list">
+                        <ul>
                             <% newHires.forEach(function(name) { %>
                             <li><%= name %></li>
                             <% }); %>
                         </ul>
                         <% } %>
-                    </div>
-
-                    <div class="profile-detail-full">
-                        <span>House Points Totals</span>
-                        <% var houseNames = Object.keys(houseTotals); %>
-                        <% if (houseNames.length === 0) { %>
-                        <strong>No house points recorded.</strong>
-                        <% } else { %>
-                        <ul class="settings-list">
-                            <% houseNames.forEach(function(houseName) { %>
-                            <li><strong><%= houseName %></strong>: <%= houseTotals[houseName] %> points</li>
-                            <% }); %>
-                        </ul>
-                        <% } %>
-                    </div>
+                    </section>
                 </div>
-            </section>
+            </div>
         </main>
         <%- include('../partials/footer') %>
     </body>
