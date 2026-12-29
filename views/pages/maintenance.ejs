@@ -6,18 +6,22 @@
     </head>
     <body class="maintenance-body">
         <main class="maintenance-container">
-            <div class="maintenance-card">
-                <img src="/assets/drowsyNew.png" alt="Drowsy Vocals Logo" class="maintenance-logo">
-                <div class="maintenance-badge">
+            <div class="maintenance-content">
+                <p class="login-eyebrow">
                     <span class="material-symbols-outlined" aria-hidden="true">construction</span>
-                    <span>Maintenance Mode</span>
-                </div>
-                <h1>We'll be back shortly</h1>
+                    Maintenance mode
+                </p>
+                <h1>We're having a quick nap.</h1>
                 <p class="maintenance-message"><%= message || 'The website is currently undergoing scheduled maintenance. Please check back soon.' %></p>
                 <div class="maintenance-actions">
-                    <a href="/index?splash=1" class="maintenance-btn">Staff Login</a>
+                    <a href="/" class="maintenance-btn">
+                        <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
+                        Check again
+                    </a>
+                    <a href="/index?splash=1" class="maintenance-btn is-secondary">Staff login</a>
                 </div>
             </div>
+            <img src="/assets/drowsyNew.png" alt="Drowsy Vocals" class="maintenance-logo">
         </main>
         <%- include('../partials/footer') %>
     </body>

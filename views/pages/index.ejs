@@ -7,11 +7,24 @@
     <body class="<%= seasonalTheme === 'halloween' ? 'halloween-login-page' : (seasonalTheme === 'christmas' ? 'christmas-login-page' : '') %>">
         <main class="login-page">
             <section class="login-container" aria-labelledby="loginTitle">
-                <div class="Logo">
-                    <img src="/assets/drowsyNew.png" alt="Drowsy Vocals">
+                <div class="Logo login-brand-panel">
+                    <div class="login-brand-content">
+                        <img src="/assets/drowsyNew.png" alt="Drowsy Vocals">
+                        <p class="login-eyebrow">Drowsy Vocals staff portal</p>
+                        <h1 id="loginTitle">Your team workspace, all in one place.</h1>
+                        <p class="login-intro">Access schedules, staff resources, community updates, activity, and the tools that keep Drowsy moving.</p>
+                        <ul class="login-highlights">
+                            <li><span class="material-symbols-outlined" aria-hidden="true">event</span>Events and planning tools</li>
+                            <li><span class="material-symbols-outlined" aria-hidden="true">groups</span>Roster and staff resources</li>
+                            <li><span class="material-symbols-outlined" aria-hidden="true">emoji_events</span>House points and community updates</li>
+                        </ul>
+                    </div>
                 </div>
                 <div class="login-form">
-                    <h1 id="loginTitle">Staff login</h1>
+                    <div class="login-form-card">
+                        <p class="login-form-eyebrow">Staff access</p>
+                        <h2>Welcome back</h2>
+                        <p class="login-form-intro">Sign in with the Discord ID and portal password provided to you by Drowsy management.</p>
                     <% const loginSuccessMessage = Array.isArray(success_msg) ? success_msg[0] : success_msg; %>
                     <% const loginErrorMessage = Array.isArray(error_msg) ? error_msg[0] : error_msg; %>
                     <% if (loginSuccessMessage) { %>
@@ -28,10 +41,11 @@
                         <label for="password">Password</label>
                         <input type="password" id="password" name="password" autocomplete="current-password" required>
 
-                        <button type="submit">Log in</button>
+                        <button type="submit">Sign in to portal <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
                     </form>
                     <div class="login-helper-links">
                         <a href="/forgot-password" class="login-help-link">Forgot your password?</a>
+                    </div>
                     </div>
                     <%- include('../partials/footer') %>
                 </div>

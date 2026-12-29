@@ -647,6 +647,16 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Redesigned maintenance page',
+        changes: ['The maintenance page now matches the new login design, with a button to check whether the site is back.']
+    },
+    {
+        date: '2026-12-29',
+        title: 'Refreshed login page restored',
+        changes: ['Brought back the refreshed two-panel login page design.']
+    },
+    {
+        date: '2026-12-29',
         title: 'Splash screen, maintenance page, and plainer design',
         changes: ['Restored the welcome splash screen, fixed the maintenance page not appearing at the main address, and simplified the login page and dashboard design.']
     },
