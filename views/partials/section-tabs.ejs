@@ -1,0 +1,27 @@
+<script>
+    (() => {
+        const tabs = [...document.querySelectorAll('.settings-sidebar .settings-tab-btn')];
+        const storageKey = 'section:' + window.location.pathname;
+
+        function showSection(tab) {
+            tabs.forEach(btn => btn.classList.toggle('is-active', btn.dataset.tab === tab));
+            document.querySelectorAll('.settings-group').forEach(group => {
+                group.classList.toggle('is-active', group.dataset.section === tab);
+            });
+            sessionStorage.setItem(storageKey, tab);
+        }
+
+        tabs.forEach(button => {
+            button.addEventListener('click', () => {
+                showSection(button.dataset.tab);
+                // Update URL hash without scrolling
+                history.replaceState(null, null, '#' + button.dataset.tab);
+            });
+        });
+
+        // Saving often redirects without a hash, so fall back to the last section used.
+        const requested = [window.location.hash.substring(1), sessionStorage.getItem(storageKey)]
+            .find(tab => tabs.some(btn => btn.dataset.tab === tab));
+        showSection(requested || tabs[0].dataset.tab);
+    })();
+</script>

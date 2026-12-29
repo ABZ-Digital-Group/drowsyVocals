@@ -16,44 +16,6 @@
                         <div>
                             <p class="profile-eyebrow">Management Portal</p>
                             <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">Settings & Preferences</h1>
-                            <p class="profile-subtitle">Configure system security, Discord webhooks, rank hierarchies, alert thresholds, and roster classification tags.</p>
-                        </div>
-                    </div>
-
-                    <!-- Stat / Status Summary Bar -->
-                    <div class="settings-stats-bar">
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon">construction</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Maintenance Mode</span>
-                                <span class="settings-stat-val" style="color: <%= settings.maintenance?.enabled ? '#ef4444' : '#10b981' %>;">
-                                    <%= settings.maintenance?.enabled ? 'Active (Restricted)' : 'Inactive (Public)' %>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon">webhook</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Discord Webhooks</span>
-                                <% const activeHooks = [settings.webhooks?.url, settings.webhooks?.housePointsUrl, settings.webhooks?.eventsUrl].filter(Boolean).length; %>
-                                <span class="settings-stat-val" style="color: <%= activeHooks ? '#3b82f6' : 'var(--dusty-blue-purple)' %>;">
-                                    <%= activeHooks ? `${activeHooks} Channel${activeHooks === 1 ? '' : 's'} Active` : 'Not Configured' %>
-                                </span>
-                            </div>
-                        </div>
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon">military_tech</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Active Ranks</span>
-                                <span class="settings-stat-val"><%= settings.ranks ? settings.ranks.length : 0 %> Ranks</span>
-                            </div>
-                        </div>
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon">palette</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Roster Tags</span>
-                                <span class="settings-stat-val"><%= (settings.houses?.length || 0) + (settings.shifts?.length || 0) + (settings.activities?.length || 0) %> Total</span>
-                            </div>
                         </div>
                     </div>
                 </div>
@@ -79,8 +41,50 @@
                 <% } %>
 
                 <% const canBulkResetPasswords = userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper; %>
+                <% const isSettingsGod = userType === 'Mr. Sandman' || userType === 'Realm God' || userIsDeveloper; %>
+                <% const pendingResetRequests = isSettingsGod && resetRequests ? resetRequests.length : 0; %>
+                <div class="settings-layout">
+                <nav class="settings-sidebar" aria-label="Settings Categories">
+                    <% if (isSettingsGod) { %>
+                    <button type="button" class="settings-tab-btn" data-tab="system">
+                        <span class="material-symbols-outlined">shield</span>
+                        <span>System & Security</span>
+                        <% if (settings.maintenance?.enabled) { %><span class="settings-tab-badge is-alert">Maintenance on</span><% } %>
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-tab="page-access">
+                        <span class="material-symbols-outlined">admin_panel_settings</span>
+                        <span>Page Access</span>
+                    </button>
+                    <% } %>
+                    <% if (canBulkResetPasswords) { %>
+                    <button type="button" class="settings-tab-btn" data-tab="passwords">
+                        <span class="material-symbols-outlined">lock_reset</span>
+                        <span>Resets</span>
+                        <% if (pendingResetRequests) { %><span class="settings-tab-badge is-alert"><%= pendingResetRequests %></span><% } %>
+                    </button>
+                    <% } %>
+                    <button type="button" class="settings-tab-btn" data-tab="ranks">
+                        <span class="material-symbols-outlined">military_tech</span>
+                        <span>Ranks</span>
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-tab="tags">
+                        <span class="material-symbols-outlined">category</span>
+                        <span>Roster Classifications</span>
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-tab="alerts">
+                        <span class="material-symbols-outlined">notification_important</span>
+                        <span>Alerts & Thresholds</span>
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-tab="bingo-templates">
+                        <span class="material-symbols-outlined">view_module</span>
+                        <span>Bingo Templates</span>
+                    </button>
+                </nav>
+
+                <div class="settings-section-container">
                 <% if (canBulkResetPasswords) { %>
-                <section class="settings-card" style="margin-bottom: 24px;">
+                <div class="settings-group" data-section="passwords">
+                <section class="settings-card">
                     <div class="settings-card-header">
                         <div class="settings-card-title-wrap">
                             <h3 class="settings-card-title">
@@ -103,7 +107,7 @@
                         </div>
                         <div style="display: grid; gap: 8px; max-height: 360px; overflow-y: auto;">
                             <% (users || []).forEach(function(user) { %>
-                            <label style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #3d3933; border-radius: 8px; background: #211f1b;">
+                            <label class="settings-list-row" style="display: flex; align-items: center; gap: 10px;">
                                 <input type="checkbox" name="resetUsers" value="<%= user.login.discordId %>" class="password-reset-selection">
                                 <span style="flex: 1;">
                                     <strong><%= user.displayName || user.discordUser || user.login.discordId %></strong>
@@ -117,10 +121,9 @@
                         </div>
                     </form>
                 </section>
-                <% } %>
 
-                <% if (userType === 'Mr. Sandman' || userType === 'Realm God' || userIsDeveloper) { %>
-                <section class="settings-card" style="margin-bottom: 24px;">
+                <% if (isSettingsGod) { %>
+                <section class="settings-card">
                     <div class="settings-card-header">
                         <div class="settings-card-title-wrap">
                             <h3 class="settings-card-title">
@@ -137,7 +140,7 @@
                             const requesterName = requester ? (requester.displayName || requester.discordUser || request.requestedBy) : request.requestedBy;
                             const requestLabel = request.type === 'attendance' ? `Roster attendance reset for week of ${request.week}` : 'Bingo board reset';
                         %>
-                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px; border: 1px solid #3d3933; border-radius: 8px; background: #211f1b;">
+                        <div class="settings-list-row" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
                             <div>
                                 <strong><%= requestLabel %></strong>
                                 <div style="color: var(--dusty-blue-purple); font-size: 0.9em;">Requested by <%= requesterName %></div>
@@ -158,126 +161,60 @@
                     <% } %>
                 </section>
                 <% } %>
+                </div>
+                <% } %>
 
-                <!-- Navigation Filter Tabs -->
-                <nav class="settings-tabs-nav" aria-label="Settings Categories">
-                    <button type="button" class="settings-tab-btn is-active" data-tab="all">
-                        <span class="material-symbols-outlined">tune</span>
-                        <span>All Settings</span>
-                    </button>
-                    <% if (userType === 'Mr. Sandman' || userType === 'Realm God' || userIsDeveloper) { %>
-                    <button type="button" class="settings-tab-btn" data-tab="system">
-                        <span class="material-symbols-outlined">shield</span>
-                        <span>System & Security</span>
-                        <span class="settings-tab-badge">God Only</span>
-                    </button>
-                    <button type="button" class="settings-tab-btn" data-tab="page-access">
-                        <span class="material-symbols-outlined">admin_panel_settings</span>
-                        <span>Page Access</span>
-                        <span class="settings-tab-badge">God Only</span>
-                    </button>
-                    <% } %>
-                    <button type="button" class="settings-tab-btn" data-tab="ranks">
-                        <span class="material-symbols-outlined">military_tech</span>
-                        <span>Ranks & Hierarchy</span>
-                        <span class="settings-tab-badge"><%= settings.ranks ? settings.ranks.length : 0 %></span>
-                    </button>
-                    <button type="button" class="settings-tab-btn" data-tab="alerts">
-                        <span class="material-symbols-outlined">notification_important</span>
-                        <span>Alerts & Thresholds</span>
-                    </button>
-                    <button type="button" class="settings-tab-btn" data-tab="tags">
-                        <span class="material-symbols-outlined">category</span>
-                        <span>Roster Classifications</span>
-                    </button>
-                </nav>
-
-                <div class="settings-section-container">
-                    <% if (userType === 'Mr. Sandman' || userType === 'Realm God' || userIsDeveloper) { %>
+                    <% if (isSettingsGod) { %>
                     <div class="settings-group" data-section="page-access">
-                        <div class="settings-group-header">
-                            <span class="material-symbols-outlined" style="background: var(--night-indigo); color: var(--cloud-white); padding: 4px; border-radius: 4px;">admin_panel_settings</span>
-                            <h2>Role-Based Page Access</h2>
-                        </div>
-
                         <div class="settings-card">
                             <div class="settings-card-header">
                                 <div class="settings-card-title-wrap">
                                     <h3 class="settings-card-title">
                                         <span class="material-symbols-outlined">visibility</span>
-                                        <span>Choose Which Roles Can View Each Page</span>
+                                        <span>Page Access</span>
                                     </h3>
-                                    <p class="settings-card-desc">Pages without a restriction keep their existing access rules. Developers, Mr. Sandman, and Realm God always retain access. Check “Restrict” for a page, then select the ranks that should be able to open it.</p>
+                                    <p class="settings-card-desc">Tick “Limit” to choose which ranks can open a page. Unticked pages keep their normal rules. “Hide” removes a page for everyone else. Developers, Mr. Sandman, and Realm God always keep access.</p>
                                 </div>
                             </div>
 
                             <form action="/settings/page-access" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
-                                <div class="settings-page-access-list">
-                                    <% (pagePermissionOptions || []).forEach(function(pagePermission) {
-                                        const pageAccess = settings.pageAccess || {};
-                                        const configuredRoles = Array.isArray(pageAccess[pagePermission.key]) ? pageAccess[pagePermission.key] : [];
-                                        const isConfigured = Object.prototype.hasOwnProperty.call(pageAccess, pagePermission.key);
-                                    %>
-                                    <div class="settings-page-access-row">
-                                        <div class="settings-page-access-page">
-                                            <strong><%= pagePermission.label %></strong>
-                                            <code><%= pagePermission.path %></code>
-                                        </div>
-                                        <label class="settings-page-access-restrict">
-                                            <input type="checkbox" name="pageAccessConfigured_<%= pagePermission.key %>" value="true" <%= isConfigured ? 'checked' : '' %>>
-                                            Restrict
-                                        </label>
-                                        <div class="settings-page-access-roles">
-                                            <% (settings.ranks || []).slice().sort(function(a, b) { return (a.order || 0) - (b.order || 0); }).forEach(function(rank) { %>
-                                            <label class="settings-page-access-role">
-                                                <input type="checkbox" name="pageAccess_<%= pagePermission.key %>" value="<%= rank.name %>" <%= configuredRoles.includes(rank.name) ? 'checked' : '' %>>
-                                                <span><%= rank.name %></span>
-                                            </label>
+                                <% const accessRanks = (settings.ranks || []).slice().sort(function(a, b) { return (a.order || 0) - (b.order || 0); }); %>
+                                <div class="settings-access-wrapper">
+                                    <table class="settings-access-table">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Page</th>
+                                                <th scope="col">Limit</th>
+                                                <% accessRanks.forEach(function(rank) { %>
+                                                <th scope="col"><%= rank.name %></th>
+                                                <% }); %>
+                                                <th scope="col">Hide</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% (pagePermissionOptions || []).forEach(function(pagePermission) {
+                                                const pageAccess = settings.pageAccess || {};
+                                                const configuredRoles = Array.isArray(pageAccess[pagePermission.key]) ? pageAccess[pagePermission.key] : [];
+                                                const isConfigured = Object.prototype.hasOwnProperty.call(pageAccess, pagePermission.key);
+                                                const canArchive = (archivablePageOptions || []).some(function(option) { return option.key === pagePermission.key; });
+                                                const isArchived = Array.isArray(settings.archivedPages) && settings.archivedPages.includes(pagePermission.key);
+                                            %>
+                                            <tr>
+                                                <th scope="row" title="<%= pagePermission.path %>"><%= pagePermission.label %></th>
+                                                <td><input type="checkbox" class="settings-access-limit" name="pageAccessConfigured_<%= pagePermission.key %>" value="true" aria-label="Limit <%= pagePermission.label %>" <%= isConfigured ? 'checked' : '' %>></td>
+                                                <% accessRanks.forEach(function(rank) { %>
+                                                <td class="settings-access-role"><input type="checkbox" name="pageAccess_<%= pagePermission.key %>" value="<%= rank.name %>" aria-label="<%= rank.name %> can view <%= pagePermission.label %>" <%= configuredRoles.includes(rank.name) ? 'checked' : '' %>></td>
+                                                <% }); %>
+                                                <td><% if (canArchive) { %><input type="checkbox" name="archivedPages" value="<%= pagePermission.key %>" aria-label="Hide <%= pagePermission.label %>" <%= isArchived ? 'checked' : '' %>><% } %></td>
+                                            </tr>
                                             <% }); %>
-                                        </div>
-                                    </div>
-                                    <% }); %>
+                                        </tbody>
+                                    </table>
                                 </div>
                                 <div style="display: flex; justify-content: flex-start;">
                                     <button type="submit" class="settings-btn settings-btn-primary">
                                         <span class="material-symbols-outlined">save</span>
                                         Save Page Access
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="settings-card" id="archived-pages">
-                            <div class="settings-card-header">
-                                <div class="settings-card-title-wrap">
-                                    <h3 class="settings-card-title">
-                                        <span class="material-symbols-outlined">inventory_2</span>
-                                        <span>Archived Pages</span>
-                                    </h3>
-                                    <p class="settings-card-desc">Select pages to hide from regular users when they are not in use. Archived pages disappear from navigation and direct requests. Developers, Mr. Sandman, and Realm God retain access here so pages can be restored later.</p>
-                                </div>
-                            </div>
-
-                            <form action="/settings/archived-pages" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
-                                <div class="settings-page-access-list">
-                                    <% (archivablePageOptions || []).forEach(function(page) {
-                                        const archivedPages = Array.isArray(settings.archivedPages) ? settings.archivedPages : [];
-                                    %>
-                                    <div class="settings-page-access-row">
-                                        <div class="settings-page-access-page">
-                                            <strong><%= page.label %></strong>
-                                            <code><%= page.path %></code>
-                                        </div>
-                                        <label class="settings-page-access-restrict">
-                                            <input type="checkbox" name="archivedPages" value="<%= page.key %>" <%= archivedPages.includes(page.key) ? 'checked' : '' %>>
-                                            Hide from users
-                                        </label>
-                                    </div>
-                                    <% }); %>
-                                </div>
-                                <div style="display: flex; justify-content: flex-start;">
-                                    <button type="submit" class="settings-btn settings-btn-primary">
-                                        <span class="material-symbols-outlined">save</span>
-                                        Save Archived Pages
                                     </button>
                                 </div>
                             </form>
@@ -1215,6 +1152,7 @@ function testSendLatest() {
                         </div>
                     </div>
                 </div>
+                </div>
             </section>
         </main>
         <%- include('../partials/footer') %>
@@ -1242,38 +1180,6 @@ function testSendLatest() {
 
             passwordResetSelections.forEach((checkbox) => checkbox.addEventListener('change', updatePasswordResetSelection));
 
-            // Client-side Tab Switcher
-            document.querySelectorAll('.settings-tab-btn').forEach(button => {
-                button.addEventListener('click', () => {
-                    const tab = button.getAttribute('data-tab');
-                    
-                    // Update tab buttons
-                    document.querySelectorAll('.settings-tab-btn').forEach(btn => btn.classList.remove('is-active'));
-                    button.classList.add('is-active');
-
-                    // Filter sections
-                    document.querySelectorAll('.settings-group').forEach(group => {
-                        if (tab === 'all' || group.getAttribute('data-section') === tab) {
-                            group.style.display = 'flex';
-                        } else {
-                            group.style.display = 'none';
-                        }
-                    });
-
-                    // Update URL hash without scrolling
-                    history.replaceState(null, null, '#' + tab);
-                });
-            });
-
-            // Handle URL Hash on page load
-            if (window.location.hash) {
-                const targetTab = window.location.hash.substring(1);
-                const matchingBtn = document.querySelector(`.settings-tab-btn[data-tab="${targetTab}"]`);
-                if (matchingBtn) {
-                    matchingBtn.click();
-                }
-            }
-
             // Copy text helper
             function copyTextValue(elementId, buttonEl) {
                 const input = document.getElementById(elementId);
@@ -1300,5 +1206,6 @@ function testSendLatest() {
                 });
             }
         </script>
+        <%- include('../partials/section-tabs') %>
     </body>
 </html>

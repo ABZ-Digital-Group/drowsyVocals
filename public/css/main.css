@@ -3374,6 +3374,127 @@ textarea.bingo-template-input {
     color: var(--cloud-white);
 }
 
+.settings-layout {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.settings-sidebar {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--night-indigo);
+}
+
+.settings-sidebar .settings-tab-btn {
+    text-align: left;
+}
+
+.settings-sidebar .settings-tab-badge.is-alert {
+    margin-left: auto;
+    background: var(--moonlight-yellow);
+    color: var(--night-indigo);
+}
+
+.bot-status {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 6px;
+    padding: 8px 12px 12px;
+    border-bottom: 1px solid var(--dusty-blue-purple);
+    color: var(--cloud-white);
+    font-size: .85em;
+    overflow-wrap: anywhere;
+}
+
+.bot-status strong::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #f59e0b;
+}
+
+.bot-status.is-online strong::before {
+    background: #10b981;
+}
+
+.settings-layout .settings-group:not(.is-active),
+.settings-layout .settings-group-header {
+    display: none;
+}
+
+/* Room for the sidebar without squeezing the content. */
+.settings-page:has(.settings-layout) {
+    max-width: 1400px;
+}
+
+.settings-layout :is(.settings-card, .settings-tag-card) :is(.settings-card-desc, small, p, th, [style*="color: var(--dusty-blue-purple)"]) {
+    color: #c5c2e3 !important;
+}
+
+.settings-list-row {
+    padding: 12px;
+    border: 1px solid var(--dusty-blue-purple);
+    border-radius: 8px;
+}
+
+.settings-access-wrapper {
+    overflow-x: auto;
+}
+
+.settings-access-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .9em;
+    text-align: center;
+}
+
+.settings-access-table th,
+.settings-access-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--dusty-blue-purple);
+}
+
+.settings-access-table th:first-child {
+    text-align: left;
+}
+
+.settings-access-table thead th {
+    font-size: .85em;
+    vertical-align: bottom;
+}
+
+.settings-access-table tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.settings-access-table tbody tr:hover {
+    background: rgba(246, 244, 255, .06);
+}
+
+/* Rank ticks only apply once a page is limited. */
+.settings-access-table tr:not(:has(.settings-access-limit:checked)) .settings-access-role {
+    opacity: .3;
+}
+
+@media (max-width: 900px) {
+    .settings-layout { grid-template-columns: minmax(0, 1fr); }
+    .settings-sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
+}
+
 /* Sections & Cards */
 .settings-section-container {
     display: flex;
@@ -3451,49 +3572,6 @@ textarea.bingo-template-input {
     font-size: 0.9em;
     color: var(--dusty-blue-purple);
     line-height: 1.5;
-}
-
-.settings-page-access-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.settings-page-access-row {
-    display: grid;
-    grid-template-columns: minmax(170px, 0.8fr) 100px minmax(0, 2fr);
-    align-items: start;
-    gap: 14px;
-    padding: 14px;
-    border: 1px solid var(--dusty-blue-purple);
-    border-radius: 8px;
-    background: rgba(36, 35, 32, 0.45);
-}
-
-.settings-page-access-page {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.settings-page-access-page code {
-    color: var(--cloud-lilac);
-    font-size: 0.8em;
-}
-
-.settings-page-access-restrict,
-.settings-page-access-role {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--cloud-white);
-    font-size: 0.9em;
-}
-
-.settings-page-access-roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 14px;
 }
 
 /* Pill Badges */
@@ -4356,10 +4434,6 @@ html[data-theme="dark"] .event-toolkit-add-form label > span {
     .settings-page {
         margin: 20px auto 60px;
         padding: 0 12px;
-    }
-    .settings-page-access-row {
-        grid-template-columns: 1fr;
-        gap: 10px;
     }
     .settings-stats-bar {
         grid-template-columns: repeat(2, 1fr);
@@ -6662,7 +6736,6 @@ html[data-theme="dark"] .nav-account-action:focus-visible {
 
 html[data-theme="dark"] .profile-detail,
 html[data-theme="dark"] .profile-detail-full,
-html[data-theme="dark"] .settings-page-access-row,
 html[data-theme="dark"] .settings-stat-item,
 html[data-theme="dark"] .settings-alert,
 html[data-theme="dark"] .analytics-insight,
@@ -7227,48 +7300,6 @@ html[data-theme="dark"] .footer {
 }
 .dashboard-shortcut-btn:hover .dashboard-shortcut-desc {
     color: var(--cloud-white);
-}
-
-.settings-group[data-section="stage-queue"] .settings-card {
-    background: var(--cloud-lilac);
-    border-color: var(--misty-blue);
-    color: var(--night-indigo);
-}
-.settings-group[data-section="stage-queue"] .settings-card-title {
-    color: var(--night-indigo);
-}
-.settings-group[data-section="stage-queue"] .settings-card-desc {
-    color: var(--dusty-blue-purple);
-}
-.stage-now-playing {
-    background: var(--cloud-white) !important;
-    border-color: var(--misty-blue) !important;
-}
-.stage-now-playing h4 {
-    color: var(--night-indigo) !important;
-}
-.stage-empty-queue {
-    background: var(--cloud-white) !important;
-    border-color: var(--misty-blue) !important;
-    color: var(--dusty-blue-purple) !important;
-}
-.settings-group[data-section="obs"] .settings-card {
-    background: var(--cloud-lilac);
-    border-color: var(--misty-blue);
-    color: var(--night-indigo);
-}
-.settings-group[data-section="obs"] .settings-card-title {
-    color: var(--night-indigo);
-}
-.settings-group[data-section="obs"] .settings-card-desc {
-    color: var(--dusty-blue-purple);
-}
-.obs-preview {
-    background: var(--cloud-white) !important;
-    border-color: var(--misty-blue) !important;
-}
-.obs-preview h4 {
-    color: #087F5B !important;
 }
 
 .bingo-cell.is-complete .bingo-goal-btn,

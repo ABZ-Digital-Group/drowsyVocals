@@ -19,68 +19,6 @@
                             <p class="profile-subtitle">Configure DrowsyBot features, shy stage limits, OBS now-singing overlays, rotating ads, and moderation exceptions.</p>
                         </div>
                     </div>
-
-                    <!-- Bot Stat / Status Bar -->
-                    <div class="settings-stats-bar">
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon" style="color: <%= botLiveState.online ? '#10b981' : '#f59e0b' %>;">smart_toy</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Bot Service</span>
-                                <span class="settings-stat-val" style="color: <%= botLiveState.online ? '#10b981' : 'var(--moonlight-yellow)' %>;">
-                                    <%= botLiveState.online ? 'Connected' : 'Offline' %>
-                                </span>
-                                <% if (!botLiveState.online && botLiveState.connectionError) { %>
-                                <small style="display: block; color: #f59e0b; margin-top: 4px;"><%= botLiveState.connectionError %></small>
-                                <% } %>
-                            </div>
-                        </div>
-
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon" style="color: var(--misty-blue);">podcasts</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Tracked Stages</span>
-                                <span class="settings-stat-val">
-                                    <%= (botLiveState.trackedStages || []).length %> Active
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon" style="color: var(--dreamy-periwinkle);">featured_video</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">OBS Ads</span>
-                                <span class="settings-stat-val">
-                                    <%= (obsAds.items || []).length %> Uploaded
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon" style="color: #34d399;">verified_user</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Invite Whitelist</span>
-                                <span class="settings-stat-val">
-                                    <%= (allowedInvites || []).length %> Users
-                                </span>
-                            </div>
-                        </div>
-
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon" style="color: var(--moonlight-yellow);">timer</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Bot Uptime</span>
-                                <span class="settings-stat-val"><%= Number.isFinite(botLiveState.uptimeSeconds) ? Math.floor(botLiveState.uptimeSeconds / 60) + ' min' : 'Unknown' %></span>
-                            </div>
-                        </div>
-
-                        <div class="settings-stat-item">
-                            <span class="material-symbols-outlined settings-stat-icon" style="color: #fb7185;">network_check</span>
-                            <div class="settings-stat-info">
-                                <span class="settings-stat-label">Discord Latency</span>
-                                <span class="settings-stat-val"><%= Number.isFinite(botLiveState.latencyMs) ? botLiveState.latencyMs + ' ms' : 'Unknown' %></span>
-                            </div>
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Flash Message Alerts -->
@@ -103,12 +41,14 @@
                 </div>
                 <% } %>
 
-                <!-- Navigation Tabs -->
-                <nav class="settings-tabs-nav" aria-label="Bot Settings Categories">
-                    <button type="button" class="settings-tab-btn is-active" data-tab="all">
-                        <span class="material-symbols-outlined">tune</span>
-                        <span>All Controls</span>
-                    </button>
+                <div class="settings-layout">
+                <nav class="settings-sidebar" aria-label="Bot Settings Categories">
+                    <div class="bot-status <%= botLiveState.online ? 'is-online' : '' %>">
+                        <strong><%= botLiveState.online ? 'Bot connected' : 'Bot offline' %></strong>
+                        <% if (Number.isFinite(botLiveState.latencyMs)) { %><span>Latency <%= botLiveState.latencyMs %> ms</span><% } %>
+                        <% if (Number.isFinite(botLiveState.uptimeSeconds)) { %><span>Up <%= Math.floor(botLiveState.uptimeSeconds / 60) %> min</span><% } %>
+                        <% if (!botLiveState.online && botLiveState.connectionError) { %><span><%= botLiveState.connectionError %></span><% } %>
+                    </div>
                     <button type="button" class="settings-tab-btn" data-tab="stage-queue">
                         <span class="material-symbols-outlined">podcasts</span>
                         <span>Live Stage & Queue</span>
@@ -116,7 +56,7 @@
                     </button>
                     <button type="button" class="settings-tab-btn" data-tab="rolesync">
                         <span class="material-symbols-outlined">sync</span>
-                        <span>Discord Display Name Sync</span>
+                        <span>Name Sync</span>
                     </button>
                     <button type="button" class="settings-tab-btn" data-tab="announcements">
                         <span class="material-symbols-outlined">campaign</span>
@@ -402,7 +342,15 @@
                         </div>
 
                         <div class="settings-card">
-                            <p class="settings-card-desc">Send a validated announcement through DrowsyBot to a Discord text channel.</p>
+                            <div class="settings-card-header">
+                                <div class="settings-card-title-wrap">
+                                    <h3 class="settings-card-title">
+                                        <span class="material-symbols-outlined">campaign</span>
+                                        <span>Announcements</span>
+                                    </h3>
+                                    <p class="settings-card-desc">Send a validated announcement through DrowsyBot to a Discord text channel.</p>
+                                </div>
+                            </div>
                             <% const announcementGuilds = botLiveState.guilds || []; %>
                             <% const firstAnnouncementGuild = announcementGuilds[0]; %>
                             <form action="/bot/announcement" method="POST" style="display: flex; flex-direction: column; gap: 16px;">
@@ -861,6 +809,7 @@
                         </div>
                     </div>
                 </div>
+                </div>
             </section>
         </main>
         <%- include('../partials/footer') %>
@@ -878,35 +827,7 @@
                         .join('');
                 });
             }
-
-            // Client-side Tab Switcher
-            document.querySelectorAll('.settings-tab-btn').forEach(button => {
-                button.addEventListener('click', () => {
-                    const tab = button.getAttribute('data-tab');
-                    
-                    document.querySelectorAll('.settings-tab-btn').forEach(btn => btn.classList.remove('is-active'));
-                    button.classList.add('is-active');
-
-                    document.querySelectorAll('.settings-group').forEach(group => {
-                        if (tab === 'all' || group.getAttribute('data-section') === tab) {
-                            group.style.display = 'flex';
-                        } else {
-                            group.style.display = 'none';
-                        }
-                    });
-
-                    history.replaceState(null, null, '#' + tab);
-                });
-            });
-
-            // Handle URL Hash on page load
-            if (window.location.hash) {
-                const targetTab = window.location.hash.substring(1);
-                const matchingBtn = document.querySelector(`.settings-tab-btn[data-tab="${targetTab}"]`);
-                if (matchingBtn) {
-                    matchingBtn.click();
-                }
-            }
         </script>
+        <%- include('../partials/section-tabs') %>
     </body>
 </html>

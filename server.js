@@ -647,6 +647,23 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Tidier Discord bot page',
+        changes: [
+            'The Discord Bot page now has the same side menu as Settings and shows one section at a time.',
+            'Replaced the six summary boxes with a short bot status at the top of the menu.'
+        ]
+    },
+    {
+        date: '2026-12-29',
+        title: 'Tidier settings',
+        changes: [
+            'Settings now has a side menu and shows one section at a time.',
+            'Password resets and reset requests moved into their own section.',
+            'Page access and hidden pages are now one compact table with a single save button.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Simpler dashboard',
         changes: [
             'Removed the dashboard shortcuts and swapped the large management section for a small "Waiting for you" card.',
@@ -3712,60 +3729,38 @@ app.post('/settings/page-access', requireDatabase, async (req, res) => {
             return permissions;
         }, {});
 
-        await db.collection('settings').updateOne(
-            { _id: 'appSettings' },
-            { $set: { pageAccess, pageAccessUpdatedAt: new Date().toISOString(), pageAccessUpdatedBy: req.session.currentuser } },
-            { upsert: true }
-        );
-        await writeAudit(req, 'Updated role-based page access', `${PAGE_PERMISSION_OPTIONS.length} page rules saved`);
-        req.flash('success_msg', 'Role-based page access updated.');
-    } catch (error) {
-        console.error('Error updating page access:', error);
-        req.flash('error_msg', 'Unable to update page access.');
-    }
-    res.redirect('/settings#page-access');
-});
-
-app.post('/settings/archived-pages', requireDatabase, async (req, res) => {
-    if (!req.session.loggedin || !hasGodAccess(req)) {
-        req.flash('error_msg', 'You are not authorized to archive pages.');
-        return res.redirect('/settings');
-    }
-
-    try {
         const submittedPages = Array.isArray(req.body.archivedPages)
             ? req.body.archivedPages
             : (req.body.archivedPages ? [req.body.archivedPages] : []);
         const selectedPages = new Set(submittedPages.map((page) => String(page).trim()));
-        const archivedPages = ARCHIVABLE_PAGE_OPTIONS
-            .filter((page) => selectedPages.has(page.key))
-            .map((page) => page.key);
+        const hiddenPages = ARCHIVABLE_PAGE_OPTIONS.filter((page) => selectedPages.has(page.key));
+        const now = new Date().toISOString();
 
         await db.collection('settings').updateOne(
             { _id: 'appSettings' },
             {
                 $set: {
-                    archivedPages,
-                    archivedPagesUpdatedAt: new Date().toISOString(),
+                    pageAccess,
+                    pageAccessUpdatedAt: now,
+                    pageAccessUpdatedBy: req.session.currentuser,
+                    archivedPages: hiddenPages.map((page) => page.key),
+                    archivedPagesUpdatedAt: now,
                     archivedPagesUpdatedBy: req.session.currentuser
                 }
             },
             { upsert: true }
         );
-        const labels = ARCHIVABLE_PAGE_OPTIONS
-            .filter((page) => archivedPages.includes(page.key))
-            .map((page) => page.label);
         await writeAudit(
             req,
-            'Updated archived pages',
-            labels.length ? `Hidden pages: ${labels.join(', ')}` : 'All pages restored'
+            'Updated role-based page access',
+            hiddenPages.length ? `Hidden pages: ${hiddenPages.map((page) => page.label).join(', ')}` : 'No pages hidden'
         );
-        req.flash('success_msg', 'Archived page settings saved.');
+        req.flash('success_msg', 'Page access saved.');
     } catch (error) {
-        console.error('Error updating archived pages:', error);
-        req.flash('error_msg', 'Unable to save archived page settings.');
+        console.error('Error updating page access:', error);
+        req.flash('error_msg', 'Unable to update page access.');
     }
-    res.redirect('/settings#archived-pages');
+    res.redirect('/settings#page-access');
 });
 
 app.post('/settings/reset-requests/:requestId/:decision', requireDatabase, async (req, res) => {
