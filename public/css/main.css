@@ -5115,6 +5115,130 @@ html[data-theme="dark"] .event-toolkit-add-form label > span {
     color: var(--dusty-blue-purple);
 }
 
+/* My account page */
+.my-account :is(.account-stat-label, .account-info-label, .account-check-item.is-pending, .account-attendance-week, .account-strike-date, .account-clean-sub, .account-file-box-hint, .account-background-preview, .badge-showcase-cat, .badge-showcase-desc, [style*="color: var(--dusty-blue-purple)"]) {
+    color: #c5c2e3 !important;
+}
+
+/* The banner runs edge to edge under the nav; everything else stays centred. */
+.account-page.my-account {
+    max-width: none;
+    margin-top: 0;
+    padding: 0;
+}
+
+body:has(.my-account) main {
+    margin: 0;
+}
+
+.my-account > * {
+    box-sizing: border-box;
+    width: min(1160px, 100% - 40px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* The profile picture overlaps the bottom of the banner, with the tags beneath. */
+.my-account > .account-hero-card {
+    width: 100%;
+    min-height: 260px;
+    margin-bottom: 0;
+    padding: 32px max(20px, (100% - 1160px) / 2) 0;
+    border: 0;
+    border-top: 1px solid var(--dusty-blue-purple);
+    border-radius: 0;
+    align-content: flex-end;
+    align-items: flex-end;
+}
+
+.my-account .account-hero-identity {
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 32px;
+}
+
+.my-account .account-hero-avatar-wrap {
+    flex-shrink: 0;
+    margin-bottom: -86px;
+}
+
+.my-account .account-hero-avatar-wrap .avatar-wrapper {
+    box-shadow: 0 0 0 6px var(--theme-page-bg, var(--cloud-white));
+}
+
+.my-account .account-hero-details {
+    min-width: 0;
+    padding-bottom: 14px;
+    overflow-wrap: anywhere;
+}
+
+.my-account .account-hero-name {
+    font-size: 3.4em;
+}
+
+.my-account > .account-hero-tags {
+    align-content: flex-start;
+    align-items: flex-start;
+    min-height: 92px;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding: 14px 0 0 204px;
+    gap: 12px;
+}
+
+.my-account .account-hero-tags .account-badge {
+    padding: 7px 16px;
+    font-size: 1.05em;
+    background: var(--night-indigo);
+}
+
+.my-account .account-hero-avatar-wrap :is(.avatar-online-dot, .avatar-discord-dot) {
+    right: 12px;
+    bottom: 12px;
+    width: 22px;
+    height: 22px;
+}
+
+@media (max-width: 700px) {
+    .my-account .account-hero-identity {
+        gap: 16px;
+    }
+
+    .my-account .account-hero-avatar-wrap {
+        margin-bottom: -56px;
+    }
+
+    .my-account .account-hero-avatar-wrap :is(.avatar-wrapper, .avatar-img, .avatar-initials) {
+        width: 112px !important;
+        height: 112px !important;
+    }
+
+    .my-account .account-hero-name {
+        font-size: 2.2em;
+    }
+
+    .my-account > .account-hero-tags {
+        padding: 70px 0 0;
+    }
+}
+
+.my-account .settings-tabs-nav {
+    justify-content: flex-start;
+}
+
+.my-account .settings-group:not(.is-active) {
+    display: none;
+}
+
+.my-account .account-stats-ribbon {
+    margin-bottom: 0;
+}
+
+.my-account .account-grid {
+    align-items: start;
+}
+
 /* ==========================================================================
    STAFF BADGES & MILESTONES STYLES
    ========================================================================== */

@@ -37,7 +37,7 @@
         </div>
         <% } %>
         <main>
-            <section class="account-page">
+            <section class="account-page my-account">
                 <!-- Hero Profile Card -->
                 <div class="account-hero-card"<% if (user.profileBackgroundUrl) { %> style="background-image: linear-gradient(rgba(36, 35, 32, 0.66), rgba(36, 35, 32, 0.82)), url('<%= user.profileBackgroundUrl %>');"<% } %>>
                     <div class="account-hero-identity">
@@ -46,53 +46,53 @@
                                 avatarUrl: user.avatarUrl,
                                 displayName: user.displayName || user.discordUser || user.login.discordId,
                                 discordId: user.login.discordId,
-                                size: 104,
+                                size: 172,
                                 online: true
                             }) %>
                         </div>
                         <div class="account-hero-details">
-                            <p class="profile-eyebrow" style="margin: 0; color: var(--dusty-blue-purple);">Member Account</p>
                             <h1 class="account-hero-name"><%= user.displayName || user.discordUser || user.login.discordId %></h1>
-                            <div class="account-hero-tags">
-                                <% if (user.discordUser) { %>
-                                <span class="account-badge">
-                                    <span class="material-symbols-outlined" style="font-size: 1.1em;">alternate_email</span>
-                                    <span><%= user.discordUser %></span>
-                                </span>
-                                <% } %>
-
-                                <span class="account-badge account-badge-rank">
-                                    <span class="material-symbols-outlined">military_tech</span>
-                                    <span><%= user.accountType || 'Staff' %></span>
-                                </span>
-
-                                <% if (user.isDeveloper) { %>
-                                <span class="account-badge account-badge-dev">
-                                    <span class="material-symbols-outlined">terminal</span>
-                                    <span>Developer</span>
-                                </span>
-                                <% } %>
-
-                                <% if (user.house) { %>
-                                <span class="account-badge" title="Assigned House">
-                                    <span class="account-color-dot" style="background-color: <%= (typeof houseColorMap !== 'undefined' && houseColorMap[user.house]) ? houseColorMap[user.house] : 'var(--dusty-blue-purple)' %>;"></span>
-                                    <span><%= user.house %></span>
-                                </span>
-                                <% } %>
-
-                                <% if (user.shift) { %>
-                                <span class="account-badge" title="Assigned Shift">
-                                    <span class="account-color-dot" style="background-color: <%= (typeof shiftColorMap !== 'undefined' && shiftColorMap[user.shift]) ? shiftColorMap[user.shift] : 'var(--dusty-blue-purple)' %>;"></span>
-                                    <span><%= user.shift %></span>
-                                </span>
-                                <% } %>
-
-                                <span class="account-badge <%= user.activity === 'Active' ? 'account-badge-active' : user.activity === 'LOA' ? 'account-badge-loa' : user.activity === 'Inactive' ? 'account-badge-warning' : '' %>">
-                                    <span><%= user.activity || 'Active' %></span>
-                                </span>
-                            </div>
                         </div>
                     </div>
+                </div>
+
+                <div class="account-hero-tags">
+                    <% if (user.discordUser) { %>
+                    <span class="account-badge">
+                        <span class="material-symbols-outlined" style="font-size: 1.1em;">alternate_email</span>
+                        <span><%= user.discordUser %></span>
+                    </span>
+                    <% } %>
+
+                    <span class="account-badge account-badge-rank">
+                        <span class="material-symbols-outlined">military_tech</span>
+                        <span><%= user.accountType || 'Staff' %></span>
+                    </span>
+
+                    <% if (user.isDeveloper) { %>
+                    <span class="account-badge account-badge-dev">
+                        <span class="material-symbols-outlined">terminal</span>
+                        <span>Developer</span>
+                    </span>
+                    <% } %>
+
+                    <% if (user.house) { %>
+                    <span class="account-badge" title="Assigned House">
+                        <span class="account-color-dot" style="background-color: <%= (typeof houseColorMap !== 'undefined' && houseColorMap[user.house]) ? houseColorMap[user.house] : 'var(--dusty-blue-purple)' %>;"></span>
+                        <span><%= user.house %></span>
+                    </span>
+                    <% } %>
+
+                    <% if (user.shift) { %>
+                    <span class="account-badge" title="Assigned Shift">
+                        <span class="account-color-dot" style="background-color: <%= (typeof shiftColorMap !== 'undefined' && shiftColorMap[user.shift]) ? shiftColorMap[user.shift] : 'var(--dusty-blue-purple)' %>;"></span>
+                        <span><%= user.shift %></span>
+                    </span>
+                    <% } %>
+
+                    <span class="account-badge <%= user.activity === 'Active' ? 'account-badge-active' : user.activity === 'LOA' ? 'account-badge-loa' : user.activity === 'Inactive' ? 'account-badge-warning' : '' %>">
+                        <span><%= user.activity || 'Active' %></span>
+                    </span>
                 </div>
 
                 <!-- Flash Notification Messages -->
@@ -115,55 +115,25 @@
                 </div>
                 <% } %>
 
-                <!-- Quick Stats Ribbon -->
-                <div class="account-stats-ribbon">
-                    <div class="account-stat-card">
-                        <span class="material-symbols-outlined account-stat-icon">how_to_reg</span>
-                        <div class="account-stat-info">
-                            <span class="account-stat-label">Attendance Rate</span>
-                            <span class="account-stat-val" style="color: <%= (attendanceRate !== null && attendanceRate >= 80) ? '#34d399' : (attendanceRate !== null && attendanceRate >= 50) ? 'var(--moonlight-yellow)' : 'var(--cloud-white)' %>;">
-                                <%= attendanceRate === null ? 'No Data' : `${attendanceRate}%` %>
-                            </span>
-                        </div>
-                    </div>
+                <nav class="settings-tabs-nav" aria-label="Account sections">
+                    <button type="button" class="settings-tab-btn" data-tab="profile">Profile</button>
+                    <button type="button" class="settings-tab-btn" data-tab="badges">
+                        <span>Badges</span>
+                        <span class="settings-tab-badge"><%= (typeof badges !== 'undefined' ? badges.length : 0) %></span>
+                    </button>
+                    <button type="button" class="settings-tab-btn" data-tab="attendance">Attendance</button>
+                    <button type="button" class="settings-tab-btn" data-tab="settings">Account Settings</button>
+                </nav>
 
-                    <div class="account-stat-card">
-                        <span class="material-symbols-outlined account-stat-icon">verified_user</span>
-                        <div class="account-stat-info">
-                            <span class="account-stat-label">Disciplinary Record</span>
-                            <span class="account-stat-val" style="color: <%= (typeof totalStrikes !== 'undefined' && totalStrikes > 0) ? '#f87171' : '#34d399' %>;">
-                                <%= (typeof totalStrikes !== 'undefined' && totalStrikes > 0) ? `${totalStrikes} Strike${totalStrikes === 1 ? '' : 's'}` : 'Clean Record' %>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="account-stat-card">
-                        <span class="material-symbols-outlined account-stat-icon">calendar_month</span>
-                        <div class="account-stat-info">
-                            <span class="account-stat-label">Days in Grade</span>
-                            <span class="account-stat-val"><%= (typeof daysInGrade !== 'undefined' && daysInGrade !== null) ? `${daysInGrade} Days` : 'Recent' %></span>
-                        </div>
-                    </div>
-
-                    <div class="account-stat-card">
-                        <span class="material-symbols-outlined account-stat-icon">stars</span>
-                        <div class="account-stat-info">
-                            <span class="account-stat-label">House Points</span>
-                            <span class="account-stat-val"><%= user.housePoints || 0 %> Pts</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2-Column Responsive Layout -->
-                <div class="account-grid">
-                    <!-- Left Column: Details & Performance -->
-                    <div class="account-column">
-                        <!-- Badges & Milestones Showcase Card -->
-                        <div class="account-card" id="badges">
+                    <div class="settings-section-container">
+                        <div class="settings-group" data-section="badges">
+                        <div class="account-grid">
+                        <div class="account-column">
+                        <div class="account-card">
                             <div class="account-card-header">
                                 <h3 class="account-card-title">
                                     <span class="material-symbols-outlined" style="color: var(--moonlight-yellow);">military_tech</span>
-                                    <span>Badges & Milestones</span>
+                                    <span>Badges</span>
                                 </h3>
                                 <span class="account-badge" style="background: #f59e0b22; color: var(--moonlight-yellow); border-color: #f59e0b44;">
                                     <%= (typeof badges !== 'undefined' ? badges.length : 0) %> Earned
@@ -200,10 +170,19 @@
                                 <% } %>
                             </div>
 
+                        </div>
+                        </div>
+
+                        <div class="account-column">
                             <!-- Next Milestones Tracker -->
                             <% if (typeof milestoneProgress !== 'undefined' && milestoneProgress.length) { %>
-                            <div style="border-top: 1px solid var(--dusty-blue-purple); padding-top: 16px;">
-                                <span class="account-info-label" style="display: block; margin-bottom: 12px;">Milestone Progression Tracker</span>
+                            <div class="account-card">
+                                <div class="account-card-header">
+                                    <h3 class="account-card-title">
+                                        <span class="material-symbols-outlined">flag</span>
+                                        <span>Milestones</span>
+                                    </h3>
+                                </div>
                                 <div style="display: flex; flex-direction: column; gap: 12px;">
                                     <% milestoneProgress.forEach(function(m) { %>
                                     <div class="milestone-track-item">
@@ -231,8 +210,50 @@
                             </div>
                             <% } %>
                         </div>
+                        </div>
+                        </div>
 
-                        <!-- Personnel Details Card -->
+                        <div class="settings-group" data-section="profile">
+                        <div class="account-stats-ribbon">
+                            <div class="account-stat-card">
+                                <span class="material-symbols-outlined account-stat-icon">how_to_reg</span>
+                                <div class="account-stat-info">
+                                    <span class="account-stat-label">Attendance Rate</span>
+                                    <span class="account-stat-val" style="color: <%= (attendanceRate !== null && attendanceRate >= 80) ? '#34d399' : (attendanceRate !== null && attendanceRate >= 50) ? 'var(--moonlight-yellow)' : 'var(--cloud-white)' %>;">
+                                        <%= attendanceRate === null ? 'No Data' : `${attendanceRate}%` %>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="account-stat-card">
+                                <span class="material-symbols-outlined account-stat-icon">verified_user</span>
+                                <div class="account-stat-info">
+                                    <span class="account-stat-label">Disciplinary Record</span>
+                                    <span class="account-stat-val" style="color: <%= (typeof totalStrikes !== 'undefined' && totalStrikes > 0) ? '#f87171' : '#34d399' %>;">
+                                        <%= (typeof totalStrikes !== 'undefined' && totalStrikes > 0) ? `${totalStrikes} Strike${totalStrikes === 1 ? '' : 's'}` : 'Clean Record' %>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="account-stat-card">
+                                <span class="material-symbols-outlined account-stat-icon">calendar_month</span>
+                                <div class="account-stat-info">
+                                    <span class="account-stat-label">Days in Grade</span>
+                                    <span class="account-stat-val"><%= (typeof daysInGrade !== 'undefined' && daysInGrade !== null) ? `${daysInGrade} Days` : 'Recent' %></span>
+                                </div>
+                            </div>
+
+                            <div class="account-stat-card">
+                                <span class="material-symbols-outlined account-stat-icon">stars</span>
+                                <div class="account-stat-info">
+                                    <span class="account-stat-label">House Points</span>
+                                    <span class="account-stat-val"><%= user.housePoints || 0 %> Pts</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="account-grid">
+                        <div class="account-column">
                         <div class="account-card">
                             <div class="account-card-header">
                                 <h3 class="account-card-title">
@@ -298,10 +319,18 @@
                                     <span class="account-info-val"><%= user.lastPromotion || user.hireDate || 'N/A' %></span>
                                 </div>
                             </div>
+                        </div>
+                        </div>
 
+                        <div class="account-column">
+                        <div class="account-card">
                             <!-- Training & Onboarding Status -->
-                            <div>
-                                <span class="account-info-label" style="display: block; margin-bottom: 8px;">Training & Certifications</span>
+                                <div class="account-card-header">
+                                    <h3 class="account-card-title">
+                                        <span class="material-symbols-outlined">school</span>
+                                        <span>Training & Certifications</span>
+                                    </h3>
+                                </div>
                                 <div class="account-checklist">
                                     <div class="account-check-item <%= user.onboardingComplete ? 'is-done' : 'is-pending' %>">
                                         <span class="material-symbols-outlined" style="font-size: 1.2em; background: transparent; color: inherit; padding: 0;">
@@ -316,15 +345,19 @@
                                         <span>Host Training <%= user.hostTrainingComplete ? 'Completed' : 'Pending' %></span>
                                     </div>
                                 </div>
-                            </div>
+                        </div>
+                        </div>
+                        </div>
                         </div>
 
-                        <!-- Attendance & Strikes Card -->
+                        <div class="settings-group" data-section="attendance">
+                        <div class="account-grid">
+                        <div class="account-column">
                         <div class="account-card">
                             <div class="account-card-header">
                                 <h3 class="account-card-title">
                                     <span class="material-symbols-outlined">analytics</span>
-                                    <span>Attendance & Record</span>
+                                    <span>Attendance</span>
                                 </h3>
                                 <% if (attendanceRate !== null) { %>
                                 <span class="account-badge <%= attendanceRate >= 80 ? 'account-badge-active' : attendanceRate >= 50 ? 'account-badge-rank' : 'account-badge-warning' %>">
@@ -354,9 +387,18 @@
                                 <% } %>
                             </div>
 
+                        </div>
+                        </div>
+
+                        <div class="account-column">
+                        <div class="account-card">
                             <!-- Strikes Section -->
-                            <div style="border-top: 1px solid var(--dusty-blue-purple); padding-top: 16px;">
-                                <span class="account-info-label" style="display: block; margin-bottom: 10px;">Disciplinary Strikes</span>
+                            <div class="account-card-header">
+                                <h3 class="account-card-title">
+                                    <span class="material-symbols-outlined">gavel</span>
+                                    <span>Disciplinary Strikes</span>
+                                </h3>
+                            </div>
                                 <% if (user.strikes && user.strikes.length) { %>
                                 <div class="account-strikes-list">
                                     <% user.strikes.forEach(function(strike) { %>
@@ -402,13 +444,14 @@
                                     </div>
                                 </div>
                                 <% } %>
-                            </div>
                         </div>
-                    </div>
+                        </div>
+                        </div>
+                        </div>
 
-                    <!-- Right Column: Avatar & Security -->
-                    <div class="account-column">
-                        <!-- Profile Photo Card -->
+                        <div class="settings-group" data-section="settings">
+                        <div class="account-grid">
+                        <div class="account-column">
                         <div class="account-card">
                             <div class="account-card-header">
                                 <h3 class="account-card-title">
@@ -443,7 +486,6 @@
                             </form>
                         </div>
 
-                        <!-- Profile Background Card -->
                         <div class="account-card">
                             <div class="account-card-header">
                                 <h3 class="account-card-title">
@@ -487,8 +529,9 @@
                                 </div>
                             </dialog>
                         </div>
+                        </div>
 
-                        <!-- Password Update Card -->
+                        <div class="account-column">
                         <div class="account-card">
                             <div class="account-card-header">
                                 <h3 class="account-card-title">
@@ -526,10 +569,13 @@
                                 </button>
                             </form>
                         </div>
+                        </div>
+                        </div>
+                        </div>
                     </div>
-                </div>
             </section>
         </main>
+        <%- include('../partials/section-tabs') %>
         <%- include('../partials/footer') %>
 
         <script>

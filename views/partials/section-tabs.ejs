@@ -1,6 +1,6 @@
 <script>
     (() => {
-        const tabs = [...document.querySelectorAll('.settings-sidebar .settings-tab-btn[data-tab]')];
+        const tabs = [...document.querySelectorAll(':is(.settings-sidebar, .settings-tabs-nav) .settings-tab-btn[data-tab]')];
         const storageKey = 'section:' + window.location.pathname;
 
         function showSection(tab) {

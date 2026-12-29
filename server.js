@@ -647,6 +647,15 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Simpler account page',
+        changes: [
+            'Your account is split into Profile, Badges, Attendance and Account Settings, using tabs under your name.',
+            'Picture, background and password changes are now under Account Settings.',
+            'Your picture now overlaps a full-width profile banner, and grey text is easier to read.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Tidier top of the staff roster',
         changes: [
             'The roster heading is simpler and the staff counts sit in plain boxes.',
