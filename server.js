@@ -394,7 +394,7 @@ app.use(async (req, res, next) => {
 // MAINTENANCE MODE MIDDLEWARE
 app.use(async (req, res, next) => {
     // Always allow static files, health checks, login/auth pages, logout, and external webhook ingestion
-    const bypassedPaths = ['/', '/health', '/logout', '/login', '/index', '/terms', '/terms/accept', '/privacy', '/privacy-requests', '/api/v1/auth/accept-terms', '/forgot-password', '/reset-password', '/event-feedback', '/staff-application', '/api/applications/webhook', '/api/internal/voice-sessions', '/developer-preview/stop'];
+    const bypassedPaths = ['/health', '/logout', '/login', '/index', '/terms', '/terms/accept', '/privacy', '/privacy-requests', '/api/v1/auth/accept-terms', '/forgot-password', '/reset-password', '/event-feedback', '/staff-application', '/api/applications/webhook', '/api/internal/voice-sessions', '/developer-preview/stop'];
     if (bypassedPaths.includes(req.path) || req.path.startsWith('/privacy-requests/') || req.path.startsWith('/css') || req.path.startsWith('/scripts') || req.path.startsWith('/assets') || req.path.startsWith('/uploads')) {
         return next();
     }
@@ -647,8 +647,13 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Splash screen, maintenance page, and plainer design',
+        changes: ['Restored the welcome splash screen, fixed the maintenance page not appearing at the main address, and simplified the login page and dashboard design.']
+    },
+    {
+        date: '2026-12-29',
         title: '2027 website refresh',
-        changes: ['Refreshed the login and dashboard experience, reorganized navigation, improved accessibility and page metadata, removed the forced splash delay, and introduced a shared footer with an automatic copyright year.']
+        changes: ['Refreshed the login and dashboard experience, reorganized navigation, improved accessibility and page metadata, and introduced a shared footer with an automatic copyright year.']
     },
     {
         date: '2026-12-17',
@@ -2467,9 +2472,11 @@ app.get('/health', (req, res) => {
     });
 });
 
-// LOGIN PAGE DOES NOT REQUIRE DATABASE ACCESS
+// SPLASH PAGE DOES NOT REQUIRE DATABASE ACCESS
 app.get('/', (req, res) => {
-    res.render('pages/index');
+    // The splash would swallow one-off messages (e.g. a wrong password), so show the login form instead.
+    if (res.locals.success_msg.length || res.locals.error_msg.length) return res.render('pages/index');
+    res.render('pages/splash');
 });
 
 app.get('/privacy', (req, res) => {
@@ -2516,7 +2523,8 @@ app.post('/terms/accept', requireDatabase, async (req, res) => {
 
 // LOGIN PAGE DOES NOT REQUIRE DATABASE ACCESS
 app.get('/index', (req, res) => {
-    res.redirect('/');
+    if (req.query.splash !== '1') return res.redirect('/');
+    res.render('pages/index');
 });
 
 // CONNECT TO MONGODB WITHOUT BLOCKING THE WEB SERVER STARTUP
@@ -5964,7 +5972,7 @@ app.post('/reset-password', requireDatabase, async (req, res) => {
         ).catch((dmError) => console.error('Failed to send password-reset confirmation DM:', dmError.message));
 
         req.flash('success_msg', 'Password updated successfully. Please sign in with your new password.');
-        res.redirect('/');
+                res.redirect('/index?splash=1');
     } catch (error) {
         console.error('Error resetting password:', error);
         recordRateLimitAttempt(rateLimitKey);

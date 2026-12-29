@@ -2,7 +2,7 @@
 
 ## 2027 portal refresh
 
-The staff portal opens directly to the sign-in experience without a timed splash screen. Shared legal navigation and the copyright year are rendered from `views/partials/footer.ejs`; the year updates automatically from the server. Navigation menus use unique controls, close on outside click or Escape, and group management links into staff operations, reporting, and administration sections.
+The staff portal shows a short welcome splash screen before the sign-in page. When maintenance mode is on, visitors to the main address see the maintenance page, with a Staff Login button for management; Gods and Developers who are already signed in bypass it. Shared legal navigation and the copyright year are rendered from `views/partials/footer.ejs`; the year updates automatically from the server. Navigation menus use unique controls, close on outside click or Escape, and group management links into staff operations, reporting, and administration sections.
 
 The dashboard highlights staff status, announcements, frequently used tools, and permission-aware management actions. Update `CHANGELOG_ENTRIES` in `server.js` for future major website releases.
 
