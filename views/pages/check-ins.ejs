@@ -4,132 +4,148 @@
     <body>
         <header><%- include('../partials/nav') %></header>
         <main>
-            <section class="profile-page check-ins-page">
-                <div class="profile-heading">
+            <section class="settings-page">
+                <div class="settings-header">
                     <p class="profile-eyebrow">Private Member Records</p>
-                    <h1>Check-ins</h1>
+                    <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">Check-ins</h1>
                     <p class="profile-subtitle">Meeting notes connected to one member's record.</p>
                 </div>
 
-                <% if (canSelectUser) { %>
-                <form class="check-in-selector" method="GET" action="/check-ins">
-                    <label for="checkInUser">Member</label>
-                    <select id="checkInUser" name="user" required>
-                        <option value="">Select a member</option>
-                        <% users.forEach(function(user) { %>
-                        <% const userId = user.login?.discordId; %>
-                        <% if (userId) { %>
-                        <option value="<%= userId %>" <%= userId === targetUser.login?.discordId ? 'selected' : '' %>>
-                            <%= user.displayName || user.discordUser || userId %> (<%= user.accountType || 'Member' %>)
-                        </option>
-                        <% } %>
-                        <% }); %>
-                    </select>
-                    <button class="action-button action-button-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">person_search</span>View record</button>
-                </form>
-                <% } %>
+                <%- include('../partials/flash-alerts') %>
 
-                <form class="check-in-filters" method="GET" action="/check-ins">
-                    <input type="hidden" name="user" value="<%= targetUser.login.discordId %>">
-                    <label for="checkInSearch">Search notes</label>
-                    <input id="checkInSearch" type="search" name="q" value="<%= searchQuery || '' %>" placeholder="Search notes, authors, or follow-ups">
-                    <select name="followUp" aria-label="Follow-up filter">
-                        <option value="">All follow-ups</option>
-                        <option value="open" <%= followUpFilter === 'open' ? 'selected' : '' %>>Open follow-ups</option>
-                        <option value="complete" <%= followUpFilter === 'complete' ? 'selected' : '' %>>Completed follow-ups</option>
-                    </select>
-                    <button class="action-button action-button-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>Filter</button>
-                </form>
-
-                <div class="check-in-record-header">
-                    <div>
-                        <p class="profile-eyebrow">Selected record</p>
-                        <h2><%= targetUser.displayName || targetUser.discordUser || targetUser.login.discordId %></h2>
-                        <p><%= targetUser.accountType || 'Member' %> · <%= targetUser.login?.discordId %></p>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 0.75rem;">
-                        <a href="/footprint?username=<%= encodeURIComponent(targetUser.displayName || targetUser.discordUser || '') %>" class="action-button action-button-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.8rem;"><span class="material-symbols-outlined" aria-hidden="true" style="font-size: 1.1rem;">fingerprint</span> Footprint</a>
-                        <span class="material-symbols-outlined check-in-lock" title="Private record" aria-label="Private record">lock</span>
-                    </div>
-                </div>
-
-                <% if (canCreate) { %>
-                <form class="check-in-form" method="POST" action="/check-ins" enctype="multipart/form-data">
-                    <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
-                    <label for="checkInTemplate">Template</label>
-                    <select id="checkInTemplate">
-                        <% checkInTemplates.forEach(function(template) { %><option value="<%= template.note %>"><%= template.name %></option><% }); %>
-                        </select>
-                    <label for="checkInNote">Meeting note</label>
-                    <textarea id="checkInNote" name="note" rows="6" maxlength="5000" placeholder="Record what was discussed and any follow-up actions..." required></textarea>
-                    <label for="followUpText">Follow-up action</label>
-                    <input id="followUpText" name="followUpText" maxlength="1000" placeholder="Optional action to complete">
-                    <label for="followUpDueDate">Follow-up due date</label>
-                    <input id="followUpDueDate" name="followUpDueDate" type="date">
-                    <label for="checkInAttachment">Attachment</label>
-                    <div class="account-file-box">
-                        <input id="checkInAttachment" name="attachment" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain">
-                        <label class="account-file-box-label" for="checkInAttachment">
-                            <span class="material-symbols-outlined">cloud_upload</span>
-                            <span class="account-file-box-text">Choose a file or drop it here</span>
-                            <span class="account-file-box-hint">PNG, JPEG, WEBP, PDF, or TXT (Max 8MB)</span>
-                        </label>
-                    </div>
-                    <button class="action-button action-button-primary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">add_comment</span>Add check-in note</button>
-                </form>
-                <% } %>
-
-                <div class="check-in-notes">
-                    <div class="check-in-notes-heading">
-                        <h2>Meeting notes</h2>
-                        <span><%= checkIns.length %> note<%= checkIns.length === 1 ? '' : 's' %></span>
-                    </div>
-                    <% if (!checkIns.length) { %>
-                    <p class="check-in-empty">No check-in notes have been recorded for this member.</p>
-                    <% } else { %>
-                    <% checkIns.forEach(function(checkIn) { %>
-                    <article class="check-in-note">
-                        <div class="check-in-note-meta">
-                            <strong><%= checkIn.authorDisplayName || checkIn.authorDiscordId %></strong>
-                            <time datetime="<%= checkIn.createdAt %>"><%= new Date(checkIn.createdAt).toLocaleString() %></time>
-                        </div>
-                        <p><%= checkIn.note %></p>
-                        <div class="check-in-note-details">
-                            <span class="check-in-visibility"><span class="material-symbols-outlined" aria-hidden="true">visibility</span><%= checkIn.visibility === 'gods' ? 'Gods and developers only' : checkIn.visibility === 'staff' ? 'Selected staff only' : 'All authenticated users' %></span>
-                            <% if (checkIn.followUpText) { %>
-                            <span class="check-in-follow-up <%= checkIn.followUpComplete ? 'is-complete' : '' %>"><strong>Follow-up:</strong> <%= checkIn.followUpText %><%= checkIn.followUpDueDate ? ` · due ${checkIn.followUpDueDate}` : '' %></span>
-                            <form method="POST" action="/check-ins/<%= checkIn._id %>/follow-up">
-                                <input type="hidden" name="completed" value="<%= checkIn.followUpComplete ? 'false' : 'true' %>">
-                                <button class="action-button action-button-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true"><%= checkIn.followUpComplete ? 'restart_alt' : 'task_alt' %></span><%= checkIn.followUpComplete ? 'Reopen' : 'Complete' %></button>
+                <% const memberName = targetUser.displayName || targetUser.discordUser || targetUser.login.discordId; %>
+                <div class="settings-layout">
+                    <nav class="settings-sidebar" aria-label="Check-in sections">
+                        <div class="sidebar-summary">
+                            <strong><%= memberName %></strong>
+                            <span><%= targetUser.accountType || 'Member' %> · <%= targetUser.login.discordId %></span>
+                            <% if (canSelectUser) { %>
+                            <form class="record-form" method="GET" action="/check-ins">
+                                <select name="user" class="settings-input" aria-label="Member" required>
+                                    <% users.forEach(function(user) { %>
+                                    <% const userId = user.login?.discordId; %>
+                                    <% if (userId) { %>
+                                    <option value="<%= userId %>" <%= userId === targetUser.login.discordId ? 'selected' : '' %>><%= user.displayName || user.discordUser || userId %> (<%= user.accountType || 'Member' %>)</option>
+                                    <% } %>
+                                    <% }); %>
+                                </select>
+                                <button class="settings-btn settings-btn-secondary" type="submit">View record</button>
                             </form>
                             <% } %>
-                            <% (checkIn.attachments || []).forEach(function(attachment) { %><a href="/check-ins/<%= checkIn._id %>/attachment/<%= encodeURIComponent(attachment.filename) %>" target="_blank" rel="noreferrer"><span class="material-symbols-outlined" aria-hidden="true">attach_file</span><%= attachment.originalName %></a><% }); %>
                         </div>
+                        <button type="button" class="settings-tab-btn" data-tab="notes">
+                            <span class="material-symbols-outlined">description</span>
+                            <span>Meeting Notes</span>
+                            <span class="settings-tab-badge"><%= checkIns.length %></span>
+                        </button>
                         <% if (canCreate) { %>
-                        <details class="check-in-edit">
-                            <summary><span class="material-symbols-outlined" aria-hidden="true">edit</span> Edit note</summary>
-                            <form method="POST" action="/check-ins/<%= checkIn._id %>/edit" enctype="multipart/form-data">
-                                <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
-                                <textarea name="note" rows="4" maxlength="5000" required><%= checkIn.note %></textarea>
-                                <label for="checkInAttachment_<%= checkIn._id %>">Add image or attachment</label>
-                                <input id="checkInAttachment_<%= checkIn._id %>" name="attachment" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain">
-                                <button class="action-button action-button-secondary" type="submit"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save edit</button>
-                            </form>
-                            <form method="POST" action="/check-ins/<%= checkIn._id %>/delete" onsubmit="return confirm('Delete this check-in note?');">
-                                <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
-                                <button class="action-button action-button-danger" type="submit"><span class="material-symbols-outlined" aria-hidden="true">delete</span>Delete note</button>
-                            </form>
-                        </details>
+                        <button type="button" class="settings-tab-btn" data-tab="add">
+                            <span class="material-symbols-outlined">add_comment</span>
+                            <span>Add Note</span>
+                        </button>
                         <% } %>
-                        <% if ((checkIn.editHistory || []).length) { %>
-                        <details class="check-in-history"><summary>View edit history (<%= checkIn.editHistory.length %>)</summary><ul><% checkIn.editHistory.slice().reverse().forEach(function(edit) { %><li><time><%= new Date(edit.editedAt).toLocaleString() %></time> by <%= edit.editedBy %><p><%= edit.note %></p></li><% }); %></ul></details>
+                        <a class="settings-tab-btn" href="/footprint?username=<%= encodeURIComponent(targetUser.displayName || targetUser.discordUser || '') %>">
+                            <span class="material-symbols-outlined">fingerprint</span>
+                            <span>Footprint</span>
+                        </a>
+                    </nav>
+
+                    <div class="settings-section-container">
+                        <div class="settings-group" data-section="notes">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <h2 class="settings-card-title"><span class="material-symbols-outlined">lock</span><span>Meeting notes</span></h2>
+                                </div>
+                                <form class="record-filters" method="GET" action="/check-ins">
+                                    <input type="hidden" name="user" value="<%= targetUser.login.discordId %>">
+                                    <input type="search" name="q" class="settings-input" value="<%= searchQuery || '' %>" placeholder="Search notes, authors, or follow-ups" aria-label="Search notes">
+                                    <select name="followUp" class="settings-input" aria-label="Follow-up filter">
+                                        <option value="">All follow-ups</option>
+                                        <option value="open" <%= followUpFilter === 'open' ? 'selected' : '' %>>Open follow-ups</option>
+                                        <option value="complete" <%= followUpFilter === 'complete' ? 'selected' : '' %>>Completed follow-ups</option>
+                                    </select>
+                                    <button class="settings-btn settings-btn-secondary" type="submit">Filter</button>
+                                </form>
+
+                                <% if (!checkIns.length) { %>
+                                <p class="settings-card-desc"><%= searchQuery || followUpFilter ? 'No notes match this search.' : 'No check-in notes have been recorded for this member.' %></p>
+                                <% } %>
+                                <% checkIns.forEach(function(checkIn) { %>
+                                <article class="settings-list-row record-row">
+                                    <div class="record-meta">
+                                        <strong><%= checkIn.authorDisplayName || checkIn.authorDiscordId %></strong>
+                                        <small><time datetime="<%= checkIn.createdAt %>"><%= new Date(checkIn.createdAt).toLocaleString() %></time></small>
+                                    </div>
+                                    <p class="record-text"><%= checkIn.note %></p>
+                                    <div class="check-in-note-details">
+                                        <span class="check-in-visibility"><span class="material-symbols-outlined" aria-hidden="true">visibility</span><%= checkIn.visibility === 'gods' ? 'Gods and developers only' : checkIn.visibility === 'staff' ? 'Selected staff only' : 'All authenticated users' %></span>
+                                        <% if (checkIn.followUpText) { %>
+                                        <span class="check-in-follow-up <%= checkIn.followUpComplete ? 'is-complete' : '' %>"><strong>Follow-up:</strong> <%= checkIn.followUpText %><%= checkIn.followUpDueDate ? ` · due ${checkIn.followUpDueDate}` : '' %></span>
+                                        <form method="POST" action="/check-ins/<%= checkIn._id %>/follow-up">
+                                            <input type="hidden" name="completed" value="<%= checkIn.followUpComplete ? 'false' : 'true' %>">
+                                            <button class="settings-btn settings-btn-secondary settings-btn-sm" type="submit"><%= checkIn.followUpComplete ? 'Reopen' : 'Complete' %></button>
+                                        </form>
+                                        <% } %>
+                                        <% (checkIn.attachments || []).forEach(function(attachment) { %><a href="/check-ins/<%= checkIn._id %>/attachment/<%= encodeURIComponent(attachment.filename) %>" target="_blank" rel="noreferrer"><span class="material-symbols-outlined" aria-hidden="true">attach_file</span><%= attachment.originalName %></a><% }); %>
+                                    </div>
+                                    <% if (canCreate) { %>
+                                    <details class="check-in-edit">
+                                        <summary><span class="material-symbols-outlined" aria-hidden="true">edit</span> Edit note</summary>
+                                        <form class="record-form" method="POST" action="/check-ins/<%= checkIn._id %>/edit" enctype="multipart/form-data">
+                                            <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
+                                            <textarea name="note" class="settings-input" rows="4" maxlength="5000" aria-label="Meeting note" required><%= checkIn.note %></textarea>
+                                            <label for="checkInAttachment_<%= checkIn._id %>">Add image or attachment</label>
+                                            <input id="checkInAttachment_<%= checkIn._id %>" name="attachment" class="settings-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain">
+                                            <button class="settings-btn settings-btn-primary" type="submit">Save edit</button>
+                                        </form>
+                                        <form class="record-form" method="POST" action="/check-ins/<%= checkIn._id %>/delete" onsubmit="return confirm('Delete this check-in note?');">
+                                            <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
+                                            <button class="settings-btn settings-btn-danger" type="submit">Delete note</button>
+                                        </form>
+                                    </details>
+                                    <% } %>
+                                    <% if ((checkIn.editHistory || []).length) { %>
+                                    <details class="check-in-history"><summary>View edit history (<%= checkIn.editHistory.length %>)</summary><ul><% checkIn.editHistory.slice().reverse().forEach(function(edit) { %><li><time><%= new Date(edit.editedAt).toLocaleString() %></time> by <%= edit.editedBy %><p><%= edit.note %></p></li><% }); %></ul></details>
+                                    <% } %>
+                                </article>
+                                <% }); %>
+                            </div>
+                        </div>
+
+                        <% if (canCreate) { %>
+                        <div class="settings-group" data-section="add">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <h2 class="settings-card-title"><span class="material-symbols-outlined">add_comment</span><span>Add a note for <%= memberName %></span></h2>
+                                </div>
+                                <form class="record-form" method="POST" action="/check-ins" enctype="multipart/form-data">
+                                    <input type="hidden" name="targetDiscordId" value="<%= targetUser.login.discordId %>">
+                                    <label for="checkInTemplate">Template</label>
+                                    <select id="checkInTemplate" class="settings-input">
+                                        <% checkInTemplates.forEach(function(template) { %><option value="<%= template.note %>"><%= template.name %></option><% }); %>
+                                    </select>
+                                    <label for="checkInNote">Meeting note</label>
+                                    <textarea id="checkInNote" name="note" class="settings-input" rows="8" maxlength="5000" placeholder="Record what was discussed and any follow-up actions..." required></textarea>
+                                    <div class="record-columns">
+                                        <label>Follow-up action
+                                            <input name="followUpText" class="settings-input" maxlength="1000" placeholder="Optional action to complete">
+                                        </label>
+                                        <label>Follow-up due date
+                                            <input name="followUpDueDate" class="settings-input" type="date">
+                                        </label>
+                                    </div>
+                                    <label for="checkInAttachment">Attachment (PNG, JPEG, WEBP, PDF or TXT, max 8MB)</label>
+                                    <input id="checkInAttachment" name="attachment" class="settings-input" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,text/plain">
+                                    <button class="settings-btn settings-btn-primary" type="submit">Add check-in note</button>
+                                </form>
+                            </div>
+                        </div>
                         <% } %>
-                    </article>
-                    <% }); %>
-                    <% } %>
+                    </div>
                 </div>
             </section>
         </main>
+        <%- include('../partials/section-tabs') %>
         <%- include('../partials/footer') %>
         <script>
             const templateSelect = document.getElementById('checkInTemplate');

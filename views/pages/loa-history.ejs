@@ -7,64 +7,80 @@
     <body>
         <header><%- include('../partials/nav') %></header>
         <main>
-            <section class="profile-page">
-                <div class="profile-heading">
+            <section class="settings-page">
+                <div class="settings-header">
                     <p class="profile-eyebrow">Staff management</p>
-                    <h1>LOA History</h1>
+                    <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">LOA History</h1>
                     <p class="profile-subtitle">A complete record of leave of absence requests across the staff team.</p>
-                    <p><a class="action-button action-button-primary" href="/loa"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>Back to LOA</a></p>
                 </div>
-                <%- include('../partials/history-pagination', { pagination: pagination }) %>
-                <div class="profile-details">
-                    <div class="profile-detail-full">
-                        <span><%= showActiveOnly ? 'Currently active requests' : 'All requests' %></span>
-                        <p>
-                            <a class="action-button action-button-primary" href="/loa/history">All requests</a>
-                            <a class="action-button action-button-primary" href="/loa/history?active=1">Active now (<%= activeCount %>)</a>
-                        </p>
-                        <% if (!loaHistory.length) { %>
-                        <strong><%= showActiveOnly ? 'No LOAs are currently active.' : 'No LOA requests have been recorded.' %></strong>
-                        <% } else { %>
-                        <div class="loa-history-table-wrap">
-                            <table class="loa-history-table">
-                                <thead>
-                                    <tr>
-                                        <th>Member</th>
-                                        <th>Dates</th>
-                                        <th>Reason</th>
-                                        <th>Status</th>
-                                        <th>Requested</th>
-                                        <th>Reviewed by</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <% loaHistory.forEach(function(request) { %>
-                                    <tr>
-                                        <td><strong><%= request.displayName %></strong><small><%= request.accountType %></small></td>
-                                        <td><%= request.startDate %> to <%= request.endDate %></td>
-                                        <td><%= request.reason %></td>
-                                        <td>
-                                            <span class="status-badge status-<%= String(request.status || 'Pending').toLowerCase() %>"><%= request.status || 'Pending' %></span>
-                                            <% if (request.isActive) { %>
-                                            <small style="display: block; color: #1d6b46;">Active now</small>
-                                            <% } %>
-                                        </td>
-                                        <td><%= (request.requestedAt || '').slice(0, 10) %></td>
-                                        <td>
-                                            <%= request.reviewedByDisplayName || (request.placedByAdmin ? 'Placed by Admin' : 'Awaiting review') %>
-                                            <% if (request.placedByAdmin) { %>
-                                            <small style="display: block; color: var(--dusty-blue-purple);">(Admin placed)</small>
-                                            <% } %>
-                                        </td>
-                                    </tr>
-                                    <% }); %>
-                                </tbody>
-                            </table>
+
+                <div class="settings-layout">
+                    <nav class="settings-sidebar" aria-label="LOA history filters">
+                        <a class="settings-tab-btn <%= showActiveOnly ? '' : 'is-active' %>" href="/loa/history">
+                            <span class="material-symbols-outlined">history</span>
+                            <span>All Requests</span>
+                        </a>
+                        <a class="settings-tab-btn <%= showActiveOnly ? 'is-active' : '' %>" href="/loa/history?active=1">
+                            <span class="material-symbols-outlined">beach_access</span>
+                            <span>Active Now</span>
+                            <span class="settings-tab-badge"><%= activeCount %></span>
+                        </a>
+                        <a class="settings-tab-btn" href="/loa">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                            <span>Back to LOA</span>
+                        </a>
+                    </nav>
+
+                    <div class="settings-section-container">
+                        <%- include('../partials/history-pagination', { pagination: pagination }) %>
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <h2 class="settings-card-title"><span class="material-symbols-outlined">history</span><span><%= showActiveOnly ? 'Currently active requests' : 'All requests' %></span></h2>
+                            </div>
+                            <% if (!loaHistory.length) { %>
+                            <p class="settings-card-desc"><%= showActiveOnly ? 'No LOAs are currently active.' : 'No LOA requests have been recorded.' %></p>
+                            <% } else { %>
+                            <div class="loa-history-table-wrap">
+                                <table class="loa-history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Member</th>
+                                            <th>Dates</th>
+                                            <th>Reason</th>
+                                            <th>Status</th>
+                                            <th>Requested</th>
+                                            <th>Reviewed by</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% loaHistory.forEach(function(request) { %>
+                                        <tr>
+                                            <td><strong><%= request.displayName %></strong><small><%= request.accountType %></small></td>
+                                            <td><%= request.startDate %> to <%= request.endDate %></td>
+                                            <td><%= request.reason %></td>
+                                            <td>
+                                                <span class="status-badge status-<%= String(request.status || 'Pending').toLowerCase() %>"><%= request.status || 'Pending' %></span>
+                                                <% if (request.isActive) { %>
+                                                <small>Active now</small>
+                                                <% } %>
+                                            </td>
+                                            <td><%= (request.requestedAt || '').slice(0, 10) %></td>
+                                            <td>
+                                                <%= request.reviewedByDisplayName || (request.placedByAdmin ? 'Placed by Admin' : 'Awaiting review') %>
+                                                <% if (request.placedByAdmin) { %>
+                                                <small>(Admin placed)</small>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                        <% }); %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <% } %>
                         </div>
-                        <% } %>
+                        <%- include('../partials/history-pagination', { pagination: pagination }) %>
                     </div>
                 </div>
-                <%- include('../partials/history-pagination', { pagination: pagination }) %>
             </section>
         </main>
         <%- include('../partials/footer') %>

@@ -1,0 +1,6 @@
+<% if (success_msg && success_msg.length) { %>
+    <div class="settings-alert is-success" style="margin-bottom: 24px;"><span><%= success_msg[0] %></span></div>
+<% } %>
+<% if (error_msg && error_msg.length) { %>
+    <div class="settings-alert is-error" style="margin-bottom: 24px;"><span><%= error_msg[0] %></span></div>
+<% } %>

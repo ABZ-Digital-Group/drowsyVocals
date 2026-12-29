@@ -1,137 +1,189 @@
 <!DOCTYPE html>
-
 <html lang="en">
     <head>
         <%- include('../partials/head') %>
         <title>LOA - Drowsy Vocals</title>
     </head>
     <body>
-        <header>
-            <%- include('../partials/nav') %>
-        </header>
+        <header><%- include('../partials/nav') %></header>
         <main>
-            <section class="profile-page">
-                <div class="profile-heading">
+            <section class="settings-page">
+                <div class="settings-header">
                     <p class="profile-eyebrow">Leave of absence</p>
-                    <h1>Leave of Absence</h1>
+                    <h1 style="margin: 0; font-size: 2.4em; color: var(--night-indigo);">Leave of Absence</h1>
                     <p class="profile-subtitle">Apply for time off and track the status of your requests.</p>
-                    <% if (typeof canViewLoaHistory !== 'undefined' && canViewLoaHistory) { %>
-                    <p><a class="action-button action-button-primary" href="/loa/history"><span class="material-symbols-outlined" aria-hidden="true">history</span>View LOA history</a></p>
-                    <% } %>
                 </div>
-                <div class="profile-details">
-                    <div class="profile-detail-full">
-                        <span>Apply for Leave</span>
-                        <form class="login-form-actions" action="/apply-loa" method="POST">
-                            <label for="startDate">Start Date:</label>
-                            <input type="date" id="startDate" name="startDate" required>
 
-                            <label for="endDate">End Date:</label>
-                            <input type="date" id="endDate" name="endDate" required>
+                <%- include('../partials/flash-alerts') %>
 
-                            <label for="reason">Reason:</label>
-                            <textarea id="reason" name="reason" rows="3" required></textarea>
-
-                            <button type="submit">Submit Request</button>
-                        </form>
-                    </div>
-
-                    <div class="profile-detail-full">
-                        <span>Your LOA History</span>
-                        <% if (loaHistory.length === 0) { %>
-                        <strong>No LOA requests on record</strong>
-                        <% } else { %>
-                        <ul class="strikes-list">
-                            <% loaHistory.forEach(function(request) { %>
-                            <li>
-                                <strong><%= request.startDate %> to <%= request.endDate %></strong> - <%= request.reason %>
-                                <br>
-                                <small class="status-badge status-<%= request.status.toLowerCase() %>"><%= request.status %></small>
-                                <small><%= (request.requestedAt || '').slice(0, 10) %></small>
-                            </li>
-                            <% }); %>
-                        </ul>
+                <div class="settings-layout">
+                    <nav class="settings-sidebar" aria-label="LOA sections">
+                        <% if (canManageLoa) { %>
+                            <button type="button" class="settings-tab-btn" data-tab="review">
+                                <span class="material-symbols-outlined">inbox</span>
+                                <span>Pending Requests</span>
+                                <span class="settings-tab-badge <%= pendingRequests.length ? 'is-alert' : '' %>"><%= pendingRequests.length %></span>
+                            </button>
+                            <button type="button" class="settings-tab-btn" data-tab="active">
+                                <span class="material-symbols-outlined">beach_access</span>
+                                <span>Currently Away</span>
+                                <span class="settings-tab-badge"><%= activeLoaUsers.length %></span>
+                            </button>
+                            <button type="button" class="settings-tab-btn" data-tab="place">
+                                <span class="material-symbols-outlined">person_add</span>
+                                <span>Place Staff on LOA</span>
+                            </button>
                         <% } %>
-                    </div>
+                        <button type="button" class="settings-tab-btn" data-tab="apply">
+                            <span class="material-symbols-outlined">add_circle</span>
+                            <span>Apply for Leave</span>
+                        </button>
+                        <button type="button" class="settings-tab-btn" data-tab="mine">
+                            <span class="material-symbols-outlined">person</span>
+                            <span>Your Requests</span>
+                            <span class="settings-tab-badge"><%= loaHistory.length %></span>
+                        </button>
+                        <% if (canViewLoaHistory) { %>
+                            <a class="settings-tab-btn" href="/loa/history">
+                                <span class="material-symbols-outlined">history</span>
+                                <span>Team History</span>
+                            </a>
+                        <% } %>
+                    </nav>
 
-                    <% if (typeof canManageLoa !== 'undefined' ? canManageLoa : (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)) { %>
-                    <div class="profile-detail-full">
-                        <span>Place Staff on LOA (Admin Action)</span>
-                        <form class="login-form-actions" action="/admin/place-loa" method="POST">
-                            <label for="adminTargetDiscordId">Select Staff Member:</label>
-                            <select id="adminTargetDiscordId" name="targetDiscordId" required>
-                                <option value="" disabled selected>-- Select a staff member --</option>
-                                <% (typeof staffUsers !== 'undefined' ? staffUsers : []).forEach(function(staff) { %>
-                                <option value="<%= staff.login.discordId %>">
-                                    <%= staff.displayName || staff.discordUser %> (<%= staff.accountType || 'Staff' %>)
-                                </option>
-                                <% }); %>
-                            </select>
-
-                            <label for="adminStartDate">Start Date:</label>
-                            <input type="date" id="adminStartDate" name="startDate" required>
-
-                            <label for="adminEndDate">End Date:</label>
-                            <input type="date" id="adminEndDate" name="endDate" required>
-
-                            <label for="adminReason">Reason / Notes:</label>
-                            <textarea id="adminReason" name="reason" rows="3" placeholder="Reason for placing this staff member on LOA..." required></textarea>
-
-                            <div style="display: flex; align-items: center; gap: 8px; width: 100%; margin-bottom: 20px;">
-                                <input type="checkbox" id="adminAutoApprove" name="autoApprove" value="true" checked style="width: auto; margin: 0; cursor: pointer;">
-                                <label for="adminAutoApprove" style="margin: 0; font-size: 0.95em; cursor: pointer; color: var(--night-indigo); font-weight: normal;">Immediately approve this LOA</label>
+                    <div class="settings-section-container">
+                        <% if (canManageLoa) { %>
+                            <div class="settings-group" data-section="review">
+                                <div class="settings-card">
+                                    <div class="settings-card-header">
+                                        <h2 class="settings-card-title"><span class="material-symbols-outlined">inbox</span><span>Pending requests</span></h2>
+                                    </div>
+                                    <% if (!pendingRequests.length) { %>
+                                        <p class="settings-card-desc">No pending LOA requests.</p>
+                                    <% } %>
+                                    <% pendingRequests.forEach(function(request) { %>
+                                        <article class="settings-list-row record-row">
+                                            <div class="record-meta">
+                                                <strong><%= request.displayName %></strong>
+                                                <span><%= request.startDate %> to <%= request.endDate %></span>
+                                            </div>
+                                            <p class="record-text"><%= request.reason %></p>
+                                            <form action="/review-loa" method="POST" class="record-actions">
+                                                <input type="hidden" name="discordId" value="<%= request.discordId %>">
+                                                <input type="hidden" name="requestId" value="<%= request.id %>">
+                                                <button type="submit" class="settings-btn settings-btn-primary" name="decision" value="Approved">Approve</button>
+                                                <button type="submit" class="settings-btn settings-btn-danger" name="decision" value="Denied">Deny</button>
+                                            </form>
+                                        </article>
+                                    <% }); %>
+                                </div>
                             </div>
 
-                            <button type="submit">Place Staff on LOA</button>
-                        </form>
-                    </div>
+                            <div class="settings-group" data-section="active">
+                                <div class="settings-card">
+                                    <div class="settings-card-header">
+                                        <h2 class="settings-card-title"><span class="material-symbols-outlined">beach_access</span><span>Currently on LOA</span></h2>
+                                    </div>
+                                    <% if (!activeLoaUsers.length) { %>
+                                        <p class="settings-card-desc">Nobody is on LOA today.</p>
+                                    <% } %>
+                                    <% activeLoaUsers.forEach(function(activeReq) { %>
+                                        <article class="settings-list-row record-row">
+                                            <div class="record-meta">
+                                                <strong><%= activeReq.displayName %> · <%= activeReq.accountType || 'Staff' %></strong>
+                                                <span><%= activeReq.startDate %> to <%= activeReq.endDate %></span>
+                                            </div>
+                                            <p class="record-text"><%= activeReq.reason %></p>
+                                            <% if (activeReq.placedByAdmin) { %><small>Placed by admin</small><% } %>
+                                            <form action="/admin/end-loa" method="POST" class="record-actions" data-name="<%= activeReq.displayName %>" onsubmit="return confirm('End LOA early for ' + this.dataset.name + '?');">
+                                                <input type="hidden" name="discordId" value="<%= activeReq.discordId %>">
+                                                <input type="hidden" name="requestId" value="<%= activeReq.id %>">
+                                                <button type="submit" class="settings-btn settings-btn-danger">End LOA early</button>
+                                            </form>
+                                        </article>
+                                    <% }); %>
+                                </div>
+                            </div>
 
-                    <% if (typeof activeLoaUsers !== 'undefined' && activeLoaUsers && activeLoaUsers.length) { %>
-                    <div class="profile-detail-full">
-                        <span>Currently on LOA (<%= activeLoaUsers.length %> Staff)</span>
-                        <ul class="strikes-list">
-                            <% activeLoaUsers.forEach(function(activeReq) { %>
-                            <li>
-                                <strong><%= activeReq.displayName %></strong> <small>(<%= activeReq.accountType || 'Staff' %>)</small>: <%= activeReq.startDate %> to <%= activeReq.endDate %> - <%= activeReq.reason %>
-                                <br>
-                                <small class="status-badge status-approved">Active LOA</small>
-                                <% if (activeReq.placedByAdmin) { %><small>· Placed by admin</small><% } %>
-                                <form action="/admin/end-loa" method="POST" data-name="<%= activeReq.displayName %>" onsubmit="return confirm('End LOA early for ' + this.dataset.name + '?');" style="display: inline-block; margin-top: 6px;">
-                                    <input type="hidden" name="discordId" value="<%= activeReq.discordId %>">
-                                    <input type="hidden" name="requestId" value="<%= activeReq.id %>">
-                                    <button type="submit" style="padding: 4px 10px; font-size: 0.85em; background-color: #ef4444; color: #fff;">End LOA Early</button>
-                                </form>
-                            </li>
-                            <% }); %>
-                        </ul>
-                    </div>
-                    <% } %>
-
-                    <div class="profile-detail-full">
-                        <span>Pending LOA Requests</span>
-                        <% if (pendingRequests.length === 0) { %>
-                        <strong>No pending LOA requests</strong>
-                        <% } else { %>
-                        <ul class="strikes-list">
-                            <% pendingRequests.forEach(function(request) { %>
-                            <li>
-                                <strong><%= request.displayName %></strong>: <%= request.startDate %> to <%= request.endDate %> - <%= request.reason %>
-                                <br>
-                                <form action="/review-loa" method="POST">
-                                    <input type="hidden" name="discordId" value="<%= request.discordId %>">
-                                    <input type="hidden" name="requestId" value="<%= request.id %>">
-                                    <button type="submit" name="decision" value="Approved">Approve</button>
-                                    <button type="submit" name="decision" value="Denied">Deny</button>
-                                </form>
-                            </li>
-                            <% }); %>
-                        </ul>
+                            <div class="settings-group" data-section="place">
+                                <div class="settings-card">
+                                    <div class="settings-card-header">
+                                        <h2 class="settings-card-title"><span class="material-symbols-outlined">person_add</span><span>Place staff on LOA</span></h2>
+                                    </div>
+                                    <form class="record-form" action="/admin/place-loa" method="POST">
+                                        <label for="adminTargetDiscordId">Staff member</label>
+                                        <select id="adminTargetDiscordId" name="targetDiscordId" class="settings-input" required>
+                                            <option value="" disabled selected>Select a staff member</option>
+                                            <% staffUsers.forEach(function(staff) { %>
+                                                <option value="<%= staff.login.discordId %>"><%= staff.displayName || staff.discordUser %> (<%= staff.accountType || 'Staff' %>)</option>
+                                            <% }); %>
+                                        </select>
+                                        <div class="record-columns">
+                                            <label>Start date
+                                                <input type="date" name="startDate" class="settings-input" required>
+                                            </label>
+                                            <label>End date
+                                                <input type="date" name="endDate" class="settings-input" required>
+                                            </label>
+                                        </div>
+                                        <label for="adminReason">Reason / notes</label>
+                                        <textarea id="adminReason" name="reason" class="settings-input" rows="3" placeholder="Reason for placing this staff member on LOA..." required></textarea>
+                                        <label class="record-check">
+                                            <input type="checkbox" name="autoApprove" value="true" checked>
+                                            Immediately approve this LOA
+                                        </label>
+                                        <button type="submit" class="settings-btn settings-btn-primary">Place staff on LOA</button>
+                                    </form>
+                                </div>
+                            </div>
                         <% } %>
+
+                        <div class="settings-group" data-section="apply">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <h2 class="settings-card-title"><span class="material-symbols-outlined">add_circle</span><span>Apply for leave</span></h2>
+                                </div>
+                                <form class="record-form" action="/apply-loa" method="POST">
+                                    <div class="record-columns">
+                                        <label>Start date
+                                            <input type="date" name="startDate" class="settings-input" required>
+                                        </label>
+                                        <label>End date
+                                            <input type="date" name="endDate" class="settings-input" required>
+                                        </label>
+                                    </div>
+                                    <label for="reason">Reason</label>
+                                    <textarea id="reason" name="reason" class="settings-input" rows="4" required></textarea>
+                                    <button type="submit" class="settings-btn settings-btn-primary">Submit request</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="settings-group" data-section="mine">
+                            <div class="settings-card">
+                                <div class="settings-card-header">
+                                    <h2 class="settings-card-title"><span class="material-symbols-outlined">person</span><span>Your requests</span></h2>
+                                </div>
+                                <% if (!loaHistory.length) { %>
+                                    <p class="settings-card-desc">No LOA requests on record.</p>
+                                <% } %>
+                                <% loaHistory.forEach(function(request) { %>
+                                    <article class="settings-list-row record-row">
+                                        <div class="record-meta">
+                                            <strong><%= request.startDate %> to <%= request.endDate %></strong>
+                                            <span class="status-badge status-<%= request.status.toLowerCase() %>"><%= request.status %></span>
+                                        </div>
+                                        <p class="record-text"><%= request.reason %></p>
+                                        <small>Requested <%= (request.requestedAt || '').slice(0, 10) %></small>
+                                    </article>
+                                <% }); %>
+                            </div>
+                        </div>
                     </div>
-                    <% } %>
                 </div>
             </section>
         </main>
+        <%- include('../partials/section-tabs') %>
         <%- include('../partials/footer') %>
     </body>
 </html>

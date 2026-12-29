@@ -647,6 +647,15 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Tidier check-ins and LOA pages',
+        changes: [
+            'Check-ins and Leave of Absence now have the same side menu as Settings and show one section at a time.',
+            'The LOA menu shows how many requests are pending and how many people are away.',
+            'Both pages now show a confirmation or error message after you submit something.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Tidier privacy requests page',
         changes: [
             'Privacy & Data Requests now has the same side menu as Settings and shows one section at a time.',
@@ -1257,7 +1266,7 @@ app.post('/check-ins', requireDatabase, (req, res) => checkInUpload.single('atta
         });
         await writeAudit(req, 'Added private check-in note', `${targetUser.displayName || targetDiscordId}`);
         req.flash('success_msg', 'Check-in note added to the user record.');
-        res.redirect(`/check-ins?user=${encodeURIComponent(targetDiscordId)}`);
+        res.redirect(`/check-ins?user=${encodeURIComponent(targetDiscordId)}#notes`);
     } catch (error) {
         console.error('Error saving check-in:', error);
         req.flash('error_msg', 'Unable to save the check-in note.');
