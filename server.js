@@ -647,6 +647,17 @@ app.use(async (req, res, next) => {
 const CHANGELOG_ENTRIES = [
     {
         date: '2026-12-29',
+        title: 'Simpler dashboard',
+        changes: [
+            'Removed the dashboard shortcuts and swapped the large management section for a small "Waiting for you" card.',
+            'The dashboard now fits on a computer screen with much less scrolling.',
+            'Fixed the Management menu closing when moving the mouse into it.',
+            'Dreamy Defenders now see Higher Guidelines and the main management pages in the menu.',
+            'Coloured status text is now easier to read.'
+        ]
+    },
+    {
+        date: '2026-12-29',
         title: 'Redesigned maintenance page',
         changes: ['The maintenance page now matches the new login design, with a button to check whether the site is back.']
     },

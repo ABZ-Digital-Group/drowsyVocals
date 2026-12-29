@@ -58,12 +58,12 @@
             <div class="nav-guidelines-dropdown" id="guidelinesMenu">
                 <% if (canViewPage('staff-guidelines')) { %><a href="/staff-guidelines">Staff Guidelines</a><% } %>
                 <% if (canViewPage('community-host-guidelines')) { %><a href="/community-host-guidelines">Community Host Guidelines</a><% } %>
-                <% if (canViewPage('higher-guidelines') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/higher-guidelines">Higher Guidelines</a><% } %>
+                <% if (canViewPage('higher-guidelines') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)) { %><a href="/higher-guidelines">Higher Guidelines</a><% } %>
             </div>
         </li>
         <% } %>
         <% if (
-            ((userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)
+            ((userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)
                 && (canViewPage('applications') || canViewPage('appeals') || canViewPage('check-ins')
                     || canViewPage('loa-history') || canViewPage('roster-planner') || canViewPage('reports')
                     || canViewPage('staff-activity') || canViewPage('analytics') || canViewPage('audit-log') || canViewPage('changelog')
@@ -77,16 +77,16 @@
             </button>
             <div class="nav-guidelines-dropdown nav-management-dropdown" id="managementMenu">
                 <p class="nav-dropdown-label">Staff operations</p>
-                <% if (canViewPage('applications') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/applications">Applications</a><% } %>
+                <% if (canViewPage('applications') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)) { %><a href="/applications">Applications</a><% } %>
                 <% if (canViewPage('appeals') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/appeals">Strike Appeals</a><% } %>
                 <% if (canViewPage('check-ins') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/check-ins">Check-ins</a><% } %>
                 <% if (canViewPage('loa-history') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/loa/history">LOA History</a><% } %>
-                <% if (canViewPage('roster-planner') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/roster-planner">Roster Planner</a><% } %>
+                <% if (canViewPage('roster-planner') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)) { %><a href="/roster-planner">Roster Planner</a><% } %>
                 <p class="nav-dropdown-label">Reports & insights</p>
-                <% if (canViewPage('reports') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/reports">Reports</a><% } %>
+                <% if (canViewPage('reports') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)) { %><a href="/reports">Reports</a><% } %>
                 <% if (canViewPage('staff-activity') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/staff-activity">Staff Activity</a><% } %>
                 <% if (canViewPage('analytics') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/analytics">Server Analytics</a><% } %>
-                <% if (canViewPage('audit-log') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/audit-log">Audit Log</a><% } %>
+                <% if (canViewPage('audit-log') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper)) { %><a href="/audit-log">Audit Log</a><% } %>
                 <% if (canViewPage('changelog') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/changelog">Changelog</a><% } %>
                 <p class="nav-dropdown-label">Administration</p>
                 <% if (canViewPage('footprint') && (userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userIsDeveloper)) { %><a href="/footprint">Digital Footprint</a><% } %>

@@ -258,125 +258,7 @@
                         </div>
                     </div>
 
-                    <!-- Right Column: Quick Navigation & Resource Hub -->
                     <div class="dashboard-column">
-                        <div class="account-card">
-                            <div class="account-card-header">
-                                <h3 class="account-card-title">
-                                    <span class="material-symbols-outlined">explore</span>
-                                    <span>Quick Shortcuts & Portals</span>
-                                </h3>
-                            </div>
-
-                            <div class="dashboard-shortcuts-grid">
-                                <% if (canViewPage('roster')) { %>
-                                <a href="/roster" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">table_chart</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Staff Roster</span>
-                                        <span class="dashboard-shortcut-desc">View team & houses</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if (canViewPage('events')) { %>
-                                <a href="/events" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">event</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Events Schedule</span>
-                                        <span class="dashboard-shortcut-desc">Upcoming activities</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if (canViewPage('house-points')) { %>
-                                <a href="/house-points" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">emoji_events</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">House Points</span>
-                                        <span class="dashboard-shortcut-desc">Leaderboards & awards</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if (canViewPage('bingo')) { %>
-                                <a href="/bingo" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">grid_view</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Staff Bingo</span>
-                                        <span class="dashboard-shortcut-desc">Weekly task board</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if (canViewPage('loa')) { %>
-                                <a href="/loa" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">flight_takeoff</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">LOA Portal</span>
-                                        <span class="dashboard-shortcut-desc">Request leave time</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if (canViewPage('feedback')) { %>
-                                <a href="/feedback" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">chat_bubble</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Feedback</span>
-                                        <span class="dashboard-shortcut-desc">Submit suggestions</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if (canViewPage('staff-guidelines')) { %>
-                                <a href="/staff-guidelines" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">menu_book</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Staff Guidelines</span>
-                                        <span class="dashboard-shortcut-desc">Rules & expectations</span>
-                                    </div>
-                                </a>
-                                <% } %>
-
-                                <% if ((userType === 'Mr. Sandman' || userType === 'Realm God' || userType === 'Drowsy Defender' || userType === 'Dreamy Defender' || userIsDeveloper) && canViewPage('higher-guidelines')) { %>
-                                <a href="/higher-guidelines" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">policy</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Higher Guidelines</span>
-                                        <span class="dashboard-shortcut-desc">Management rules</span>
-                                    </div>
-                                </a>
-                                <% } else if (canViewPage('account')) { %>
-                                <a href="/account" class="dashboard-shortcut-btn">
-                                    <div class="dashboard-shortcut-icon">
-                                        <span class="material-symbols-outlined">badge</span>
-                                    </div>
-                                    <div class="dashboard-shortcut-info">
-                                        <span class="dashboard-shortcut-title">Profile Settings</span>
-                                        <span class="dashboard-shortcut-desc">Manage your account</span>
-                                    </div>
-                                </a>
-                                <% } %>
-                            </div>
-                        </div>
-
                         <!-- Training & Community Status Card -->
                         <div class="account-card">
                             <div class="account-card-header">
@@ -401,151 +283,31 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Management Operations Section (Only for Management Roles / Gods / Developers) -->
-                <% if (isManager && staffSummary) { %>
-                <div class="dashboard-ops-card">
-                    <div class="account-card-header">
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <span class="material-symbols-outlined" style="background:var(--night-indigo);color:var(--moonlight-yellow);padding:6px;border-radius:6px;">admin_panel_settings</span>
-                            <div>
-                                <h3 class="account-card-title" style="margin:0;">Management Operations Center</h3>
-                                <p style="margin:2px 0 0;font-size:0.85em;color:var(--dusty-blue-purple);">Overview of team health, applications, pending leaves, and weekly actions.</p>
+                        <% if (isManager) { %>
+                        <div class="account-card">
+                            <div class="account-card-header">
+                                <h3 class="account-card-title">
+                                    <span class="material-symbols-outlined">pending_actions</span>
+                                    <span>Waiting for you</span>
+                                </h3>
+                            </div>
+
+                            <div class="dashboard-waiting">
+                                <% if (canViewPage('loa')) { %>
+                                <a href="/loa"><strong><%= pendingLoaTotal %></strong> Pending LOAs</a>
+                                <% } %>
+                                <% if (canViewPage('applications')) { %>
+                                <a href="/applications"><strong><%= pendingAppsTotal %></strong> Applications</a>
+                                <% } %>
+                                <% if (canViewFeedback && canViewPage('feedback')) { %>
+                                <a href="/feedback"><strong><%= newFeedbackTotal %></strong> New feedback</a>
+                                <% } %>
                             </div>
                         </div>
-                        <span class="settings-badge badge-neutral"><%= staffSummary.total %> Total Staff</span>
-                    </div>
-
-                    <!-- Management Action Widgets -->
-                    <div class="dashboard-ops-widgets">
-                        <% if (canViewPage('loa')) { %>
-                        <a href="/loa" class="dashboard-ops-widget">
-                            <div class="dashboard-ops-widget-left">
-                                <span class="material-symbols-outlined dashboard-ops-widget-icon" style="color:var(--misty-blue);">flight_takeoff</span>
-                                <div class="dashboard-ops-widget-info">
-                                    <span class="dashboard-ops-widget-title">Pending LOAs</span>
-                                    <span class="dashboard-ops-widget-sub">Review Leave Requests</span>
-                                </div>
-                            </div>
-                            <span class="dashboard-ops-widget-badge" style="color:<%= pendingLoaTotal > 0 ? 'var(--moonlight-yellow)' : 'var(--dusty-blue-purple)' %>;">
-                                <%= pendingLoaTotal %>
-                            </span>
-                        </a>
-                        <% } %>
-
-                        <% if (canViewPage('applications')) { %>
-                        <a href="/applications" class="dashboard-ops-widget">
-                            <div class="dashboard-ops-widget-left">
-                                <span class="material-symbols-outlined dashboard-ops-widget-icon" style="color:var(--dreamy-periwinkle);">description</span>
-                                <div class="dashboard-ops-widget-info">
-                                    <span class="dashboard-ops-widget-title">Applications</span>
-                                    <span class="dashboard-ops-widget-sub">Google Form Submissions</span>
-                                </div>
-                            </div>
-                            <span class="dashboard-ops-widget-badge" style="color:<%= (typeof pendingAppsTotal !== 'undefined' && pendingAppsTotal > 0) ? 'var(--dreamy-periwinkle)' : 'var(--dusty-blue-purple)' %>;">
-                                <%= typeof pendingAppsTotal !== 'undefined' ? pendingAppsTotal : 0 %>
-                            </span>
-                        </a>
-                        <% } %>
-
-                        <% if (canViewFeedback && canViewPage('feedback')) { %>
-                        <a href="/feedback" class="dashboard-ops-widget">
-                            <div class="dashboard-ops-widget-left">
-                                <span class="material-symbols-outlined dashboard-ops-widget-icon" style="color:#34d399;">rate_review</span>
-                                <div class="dashboard-ops-widget-info">
-                                    <span class="dashboard-ops-widget-title">Staff Feedback</span>
-                                    <span class="dashboard-ops-widget-sub">Unreviewed Responses</span>
-                                </div>
-                            </div>
-                            <span class="dashboard-ops-widget-badge" style="color:<%= (typeof newFeedbackTotal !== 'undefined' && newFeedbackTotal > 0) ? '#34d399' : 'var(--dusty-blue-purple)' %>;">
-                                <%= typeof newFeedbackTotal !== 'undefined' ? newFeedbackTotal : 0 %>
-                            </span>
-                        </a>
-                        <% } %>
-
-                        <% if (canViewPage('audit-log')) { %>
-                        <a href="/audit-log" class="dashboard-ops-widget">
-                            <div class="dashboard-ops-widget-left">
-                                <span class="material-symbols-outlined dashboard-ops-widget-icon" style="color:var(--cloud-white);">receipt_long</span>
-                                <div class="dashboard-ops-widget-info">
-                                    <span class="dashboard-ops-widget-title">Audit Log</span>
-                                    <span class="dashboard-ops-widget-sub">Recent Manager Actions</span>
-                                </div>
-                            </div>
-                            <span class="material-symbols-outlined" style="color:var(--dusty-blue-purple);background:transparent;">chevron_right</span>
-                        </a>
-                        <% } %>
-                    </div>
-
-                    <!-- Staff Distribution Stats -->
-                    <div>
-                        <span class="account-info-label" style="display:block;margin-bottom:10px;">Staff Roster Distribution</span>
-                        <div class="settings-stats-bar" style="margin-top:0;">
-                            <div class="settings-stat-item">
-                                <span class="material-symbols-outlined settings-stat-icon" style="color:#34d399;">person_check</span>
-                                <div class="settings-stat-info">
-                                    <span class="settings-stat-label">Active Staff</span>
-                                    <span class="settings-stat-val" style="color:#34d399;"><%= staffSummary.active %></span>
-                                </div>
-                            </div>
-
-                            <div class="settings-stat-item">
-                                <span class="material-symbols-outlined settings-stat-icon" style="color:var(--moonlight-yellow);">timelapse</span>
-                                <div class="settings-stat-info">
-                                    <span class="settings-stat-label">Semi-Active</span>
-                                    <span class="settings-stat-val" style="color:var(--moonlight-yellow);"><%= staffSummary.semiActive %></span>
-                                </div>
-                            </div>
-
-                            <div class="settings-stat-item">
-                                <span class="material-symbols-outlined settings-stat-icon" style="color:var(--misty-blue);">flight</span>
-                                <div class="settings-stat-info">
-                                    <span class="settings-stat-label">On LOA</span>
-                                    <span class="settings-stat-val" style="color:var(--misty-blue);"><%= staffSummary.loa %></span>
-                                </div>
-                            </div>
-
-                            <div class="settings-stat-item">
-                                <span class="material-symbols-outlined settings-stat-icon" style="color:#f87171;">person_off</span>
-                                <div class="settings-stat-info">
-                                    <span class="settings-stat-label">Inactive Staff</span>
-                                    <span class="settings-stat-val" style="color:#f87171;"><%= staffSummary.inactive %></span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Management Actions Bar -->
-                    <div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:12px;border-top:1px solid var(--dusty-blue-purple);">
-                        <% if (canViewPage('reports')) { %>
-                        <a href="/reports" class="action-button action-button-primary">
-                            <span class="material-symbols-outlined" aria-hidden="true">summarize</span>
-                            <span>Generate Weekly Report</span>
-                        </a>
-                        <% } %>
-                        <% if (canViewPage('roster-planner')) { %>
-                        <a href="/roster-planner" class="action-button action-button-secondary">
-                            <span class="material-symbols-outlined" aria-hidden="true">calendar_view_week</span>
-                            <span>Roster Planner</span>
-                        </a>
-                        <% } %>
-                        <% if ((userType === 'Mr. Sandman' || userType === 'Realm God' || userIsDeveloper) && canViewPage('settings')) { %>
-                        <a href="/settings" class="action-button action-button-secondary">
-                            <span class="material-symbols-outlined" aria-hidden="true">settings</span>
-                            <span>Portal Settings</span>
-                        </a>
-                        <% } %>
-                        <% if ((userType === 'Mr. Sandman' || userType === 'Realm God' || userIsDeveloper) && canViewPage('bot')) { %>
-                        <a href="/bot" class="action-button action-button-secondary">
-                            <span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>
-                            <span>Discord Bot</span>
-                        </a>
                         <% } %>
                     </div>
                 </div>
-                <% } %>
             </section>
         </main>
         <%- include('../partials/footer') %>
